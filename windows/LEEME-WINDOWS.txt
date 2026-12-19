@@ -1,0 +1,120 @@
+==========================================================
+  PANADERIA PIVALSAN - INSTALACION EN WINDOWS
+==========================================================
+
+Este paquete ya incluye todo lo necesario:
+  - Node.js portable (no hace falta instalarlo)
+  - PostgreSQL portable (no hace falta instalarlo)
+  - La aplicacion compilada y las dependencias
+
+REQUISITOS
+----------
+- Windows 10 u 11 de 64 bits.
+- No requiere internet ni permisos de administrador.
+- Espacio libre: unos 500 MB.
+
+PASOS PARA INSTALAR
+-------------------
+1. Conecta el USB "EMANUEL" a la computadora con Windows.
+2. Abre la carpeta  PanaderiaPivalsan-Windows.
+3. Haz doble clic en  INSTALAR.bat
+   (Si Windows muestra un aviso de seguridad, elige
+    "Mas informacion" -> "Ejecutar de todas formas".)
+4. Espera a que termine. El instalador:
+     - copia el sistema a  C:\Users\<tu usuario>\PanaderiaPivalsan
+     - crea la base de datos local y el usuario admin
+     - crea el icono "Panaderia Pivalsan" en el Escritorio
+5. Haz doble clic en el icono "Panaderia Pivalsan" (Escritorio o
+   menu Inicio). El icono ya enciende la base de datos y el servidor
+   y abre la web automaticamente. NO necesitas ejecutar iniciar.bat
+   ni INSTALAR.bat de nuevo para el uso diario.
+
+USUARIO Y CONTRASENA
+--------------------
+  Usuario:    admin
+  Contrasena: admin123
+
+COMO FUNCIONA
+-------------
+- Al hacer doble clic en el icono se enciende PostgreSQL y el
+  servidor, y se abre el navegador en http://localhost:3000
+- El servidor queda en segundo plano (sin ventana negra). Si
+  vuelves a pulsar el icono, solo se abre el navegador.
+- Los datos se guardan en:
+    C:\Users\<tu usuario>\PanaderiaPivalsan\data\pgdata
+
+REPARTO DESDE EL CELULAR (ANDROID / IPHONE)
+-------------------------------------------
+El sistema trae la pantalla "Reparto" para que el repartidor actualice
+los pedidos durante la entrega. Para usarla en la empresa, el celular y
+la PC deben estar en la misma red Wi-Fi. Para usarla desde la calle
+(datos moviles), publica el servidor en Internet (nube o tunel) y
+configura PUBLIC_URL en backend\.env; la pestana Reparto mostrara
+tambien la direccion publica.
+
+1. Enciende el sistema en la PC con el icono "Panaderia Pivalsan".
+2. En la PC abre la pestana "Reparto" (o entra a
+   http://localhost:3000/reparto). Arriba aparecen las direcciones para
+   el celular, por ejemplo:  http://192.168.1.50:3000/reparto
+3. En el celular:
+   - ANDROID: copia el archivo Reparto-Pivalsan.apk (esta en la raiz
+     del USB y tambien en app\mobile dentro de la instalacion) al
+     telefono e instalalo (permite "instalar apps desconocidas").
+     Al abrirlo por primera vez escribe la direccion de la PC, toca
+     "Probar conexion y entrar" y queda guardada. El icono de engranaje
+     (arriba a la derecha) permite cambiar la direccion si la PC cambia
+     de IP. Es la app Flutter "Reparto Pivalsan" para Android e iPhone.
+     (El archivo Pivalsan-Reparto.apk es la version anterior basada en
+     WebView, se mantiene como respaldo.)
+   - IPHONE: la app "Reparto Pivalsan" para iOS se compila en la nube
+     con Codemagic o GitHub Actions (ver reparto_pivalsan\README.md) y
+     el archivo .ipa sin firmar se instala con Sideloadly o AltStore
+     usando tu Apple ID gratuito (dura 7 dias y se renueva). Si tienes
+     cuenta Apple Developer de pago se puede enviar por TestFlight.
+     Tambien puedes usarla ya mismo sin instalar nada: abre la
+     direccion en Safari, toca Compartir y elige "Agregar a pantalla
+     de inicio" (queda como app a pantalla completa).
+   - Otro Android sin APK: abre la direccion en Chrome, menu (tres
+     puntos) -> "Agregar a pantalla de inicio".
+
+En Reparto se puede filtrar Pendientes / Hoy / Todos, buscar cliente,
+telefono o pedido, ver productos, Llamar o abrir WhatsApp, pasar a
+"En preparacion", "Marcar entregado", "Reactivar", "Cancelar" y
+registrar un "Cobro" (abono parcial o total). Todo se guarda en la
+misma base de datos del sistema.
+
+La app Flutter tambien permite registrar un "Nuevo pedido" (boton
+flotante): cliente, productos y fecha de entrega Hoy / Manana / Elegir
+fecha, para anotar desde el celular los pedidos del dia siguiente.
+
+Si el celular no conecta: revisa que ambos esten en la misma Wi-Fi (o
+que la direccion publica este bien configurada) y que el Firewall de
+Windows permita Node.js (puerto 3000) en redes privadas. Si la PC
+cambia de IP, actualiza la direccion en la app desde el icono de
+engranaje. En la web, las tablas de Clientes y Productos tienen su
+propia barra desplazadora (rueda del raton, barra lateral o deslizando
+el dedo). En Productos, el boton "Editar" de cada fila permite cambiar
+nombre, precio y stock.
+
+DETENER EL SISTEMA
+------------------
+Si necesitas apagarlo, ejecuta  detener.bat  dentro de la carpeta
+de instalacion.
+
+COPIAS DE SEGURIDAD
+-------------------
+Copia la carpeta  data  a un USB o disco externo.
+Para restaurar, vuelve a copiar esa carpeta en su lugar.
+
+PROBLEMAS FRECUENTES
+--------------------
+- El puerto 3000 o 5432 esta ocupado: cierra el programa que lo
+  use o edita  app\backend\.env  y cambia PORT (y DB_PORT junto con
+  la linea -p 5432 de iniciar.bat).
+- No abre: revisa los archivos dentro de la carpeta  logs
+  (servidor-error.log, postgres.log, initdb.log).
+
+DESINSTALAR
+-----------
+Borra la carpeta  C:\Users\<tu usuario>\PanaderiaPivalsan
+y el acceso directo del Escritorio.

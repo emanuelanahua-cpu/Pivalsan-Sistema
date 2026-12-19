@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+*/node_modules/
+
+# Variables de entorno y credenciales sensibles
+.env
+backend/.env
+*.env.local
+
+# Compilados
+frontend/dist/
+dist/
+
+# Logs
+logs/
+*.pid
+*.log
+npm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.pem
+
+# App movil Reparto Pivalsan: tiene su propio repositorio (reparto_pivalsan/.git)
+reparto_pivalsan/
+android/
+desktop/

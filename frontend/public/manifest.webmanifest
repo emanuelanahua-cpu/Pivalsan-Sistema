@@ -1,0 +1,26 @@
+{
+  "name": "Panadería Pivalsan - Reparto",
+  "short_name": "Pivalsan Reparto",
+  "description": "Actualiza pedidos y entregas de la Panadería Pivalsan desde el celular.",
+  "start_url": "/reparto",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f8",
+  "theme_color": "#7a3f1d",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

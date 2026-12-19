@@ -1,0 +1,36 @@
+# Despliegue GRATIS en Render (https://render.com) con base PostgreSQL en Neon.
+# Guía paso a paso: DESPLIEGUE_GRATIS.md
+#
+# Render lee este archivo al crear un "Blueprint" desde el repositorio
+# Pivalsan-Sistema. Las variables marcadas con "sync: false" se piden en el
+# panel de Render al aplicar el Blueprint (no se guardan en GitHub).
+services:
+  - type: web
+    name: pivalsan
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci --omit=dev
+    startCommand: npm --prefix backend run start:cloud
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: neondb
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SKIP_CREATE
+        value: "true"
+      - key: DB_TIMEZONE
+        value: America/Lima
+      - key: ADMIN_PASSWORD
+        sync: false
