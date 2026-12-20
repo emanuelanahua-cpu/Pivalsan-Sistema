@@ -87,7 +87,7 @@ app.get('/api/health', async (req, res) => {
   try {
     const pool = require('./config/db');
     await pool.query('SELECT 1');
-    res.json({ ok: true, db: 'conectada' });
+    res.json({ ok: true, db: 'conectada', version: '1.1.0' });
   } catch (e) {
     res.status(503).json({ ok: false, db: 'no disponible', error: e.message });
   }
