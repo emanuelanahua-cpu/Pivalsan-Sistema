@@ -93,6 +93,27 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// Politica de privacidad y soporte (requerida para la App Store de iOS)
+app.get('/privacidad', (req, res) => {
+  res.type('html').send(`<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacidad y soporte - Reparto Pivalsan</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#202632}h1{color:#7a3f1d}h2{color:#7a3f1d;margin-top:28px}</style></head>
+<body>
+<h1>Reparto Pivalsan - Privacidad y soporte</h1>
+<p>Ultima actualizacion: 20 de diciembre de 2026.</p>
+<p>Aplicacion movil y sistema web de gestion de pedidos, entregas, cobros y produccion de la panaderia Pivalsan (Tacna, Peru).</p>
+<h2>Datos que se usan</h2>
+<p>La aplicacion sirve solo al personal autorizado de la panaderia. Se registran los datos necesarios para el reparto: nombre, telefono y direccion del cliente, productos pedidos, importes, metodos de pago y cantidades producidas. El acceso esta protegido con un PIN por area.</p>
+<h2>Uso y almacenamiento</h2>
+<p>Los datos se usan exclusivamente para la operacion de la panaderia (preparar pedidos, entregar, cobrar y controlar stock). Se almacenan en la base de datos del sistema de la panaderia (servidor en la nube con conexion cifrada HTTPS). No se venden ni se comparten con terceros.</p>
+<h2>Permisos del dispositivo</h2>
+<p>La aplicacion guarda solo la direccion del servidor en el dispositivo y no usa rastreo, publicidad ni ubicacion. No requiere acceder a contactos, camara ni archivos.</p>
+<h2>Soporte</h2>
+<p>Para soporte o para solicitar la correccion o eliminacion de datos, contacta al administrador del sistema de la panaderia Pivalsan.</p>
+</body></html>`);
+});
+
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Ruta de API no encontrada' });
 });
