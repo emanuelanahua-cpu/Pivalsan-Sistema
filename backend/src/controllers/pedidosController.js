@@ -1,12 +1,18 @@
 const pool = require('../config/db');
 
 // Crea el pedido junto con su detalle (arma el total automaticamente)
-// body: { cliente_id, usuario_id, fecha_entrega, observaciones, items: [{producto_id, cantidad}] }
+// body: { cliente_id, usuario_id, fecha_entrega, observaciones, items: [{producto_id, cantidad}],
+//         metodo_pago_id?, monto_pago? }
+// Si se envia metodo_pago_id y monto_pago > 0, registra el pago (completo o
+// adelanto) en la misma transaccion del pedido.
 exports.crear = async (req, res, next) => {
   const conn = await pool.getConnection();
   let enTransaccion = false;
   try {
-    const { cliente_id, usuario_id, fecha_entrega, observaciones, items } = req.body;
+    const {
+      cliente_id, usuario_id, fecha_entrega, observaciones, items,
+      metodo_pago_id, monto_pago
+    } = req.body;
     if (!cliente_id || !usuario_id || !Array.isArray(items) || !items.length) {
       return res.status(400).json({ error: 'cliente_id, usuario_id e items son requeridos' });
     }
@@ -14,6 +20,25 @@ exports.crear = async (req, res, next) => {
       if (!item || !item.producto_id || !Number.isFinite(Number(item.cantidad)) || Number(item.cantidad) <= 0) {
         return res.status(400).json({ error: 'Cada item necesita producto_id y una cantidad mayor que 0' });
       }
+    }
+
+    const metodoPagoId = metodo_pago_id === undefined || metodo_pago_id === null || metodo_pago_id === ''
+      ? null
+      : Number(metodo_pago_id);
+    const montoPago = monto_pago === undefined || monto_pago === null || monto_pago === ''
+      ? 0
+      : Number(monto_pago);
+    if (metodoPagoId !== null && (!Number.isInteger(metodoPagoId) || metodoPagoId <= 0)) {
+      return res.status(400).json({ error: 'El método de pago no es válido' });
+    }
+    if (!Number.isFinite(montoPago) || montoPago < 0) {
+      return res.status(400).json({ error: 'El monto del pago no es válido' });
+    }
+    if (metodoPagoId !== null && montoPago <= 0) {
+      return res.status(400).json({ error: 'El monto del adelanto debe ser mayor que 0' });
+    }
+    if (metodoPagoId === null && montoPago > 0) {
+      return res.status(400).json({ error: 'Selecciona el método de pago' });
     }
 
     await conn.beginTransaction();
@@ -38,10 +63,31 @@ exports.crear = async (req, res, next) => {
     }
 
     await conn.query('UPDATE pedidos SET total = ? WHERE id = ?', [total, pedidoId]);
+
+    let pagoRegistrado = 0;
+    if (metodoPagoId !== null && montoPago > 0) {
+      if (montoPago > total + 0.001) {
+        await conn.rollback();
+        enTransaccion = false;
+        return res.status(400).json({ error: 'El pago no puede ser mayor que el total del pedido' });
+      }
+      const [[metodo]] = await conn.query('SELECT id FROM metodos_pago WHERE id = ?', [metodoPagoId]);
+      if (!metodo) {
+        await conn.rollback();
+        enTransaccion = false;
+        return res.status(400).json({ error: 'El método de pago no existe' });
+      }
+      await conn.query(
+        'INSERT INTO pagos (pedido_id, metodo_pago_id, usuario_id, monto) VALUES (?, ?, ?, ?)',
+        [pedidoId, metodoPagoId, usuario_id, montoPago]
+      );
+      pagoRegistrado = montoPago;
+    }
+
     await conn.commit();
     enTransaccion = false;
 
-    res.status(201).json({ pedido_id: pedidoId, total });
+    res.status(201).json({ pedido_id: pedidoId, total, pago_registrado: pagoRegistrado });
   } catch (e) {
     if (enTransaccion) {
       try { await conn.rollback(); } catch (_) { /* sin transacción activa */ }
