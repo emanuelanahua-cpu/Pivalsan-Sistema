@@ -12,21 +12,23 @@ empresa**: la base de datos en **Neon** (PostgreSQL gratuito) y el servidor
 
 ---
 
-## 1. Base de datos en Neon (gratis)
+## 1. Base de datos en Neon (ya vinculada)
 
-1. Entra a <https://console.neon.tech> y crea una cuenta (con Google o GitHub).
-2. **New Project**:
-   - Nombre: `pivalsan`
-   - Región: **AWS us-east-2 (Ohio)** (la misma que usa Render en `render.yaml`)
-   - PostgreSQL: la versión por defecto está bien.
-3. Al terminar abre **Connect** / **Connection string** y copia los datos
-   (o pega aquí la cadena `postgresql://...`):
-   - **Host:** `ep-xxxx-pooler.us-east-2.aws.neon.tech` (usa el que termina en `-pooler`)
-   - **Database:** `neondb`
-   - **User:** `neondb_owner`
-   - **Password:** la que muestra la cadena (o **Reset password**)
-4. No hace falta crear tablas ni ejecutar nada: el servidor las crea solo la
-   primera vez que arranca (`npm run start:cloud`).
+El proyecto de Neon **winter-hill-30567126** (`my-neon-project`, rama
+`production`, región São Paulo) ya está vinculado con `neon init`:
+
+- `neon.ts`, `package.json` y `package-lock.json` en la raíz del repo.
+- `.env.local` (no se sube a git) con `DATABASE_URL` y `DATABASE_URL_UNPOOLED`.
+- El backend lee `.env.local` automáticamente: si hay `DATABASE_URL` usa Neon
+  (SSL) y si no, las variables `DB_*` de `backend/.env` (PostgreSQL local).
+- Las tablas, el usuario `admin` y los datos base (19 clientes y 14 productos)
+  ya se crearon en Neon con `DB_SKIP_CREATE=true npm run db:init`.
+
+Para Render solo necesitas la **cadena de conexión pooled** de Neon
+(`postgresql://neondb_owner:...@ep-...-pooler...neon.tech/neondb?sslmode=require`),
+que puedes copiar de <https://console.neon.tech/app/projects/winter-hill-30567126>
+→ **Connect** → **Pooled connection**. Para verla desde la terminal:
+`neon env pull` o `neon connection-string`.
 
 ## 2. Subir el sistema a GitHub
 
@@ -51,10 +53,8 @@ Se crea el repositorio público `Pivalsan-Sistema` (backend + frontend +
 
    | Variable | Valor |
    |---|---|
-   | `DB_HOST` | host de Neon (`ep-...-pooler.us-east-2.aws.neon.tech`) |
-   | `DB_USER` | `neondb_owner` (el usuario de Neon) |
-   | `DB_PASSWORD` | contraseña de Neon |
-   | `ADMIN_PASSWORD` | clave para entrar a la web como `admin` (tú la eliges) |
+   | `DATABASE_URL` | cadena pooled de Neon (`postgresql://...-pooler...neon.tech/neondb?sslmode=require`) |
+   | `ADMIN_PASSWORD` | clave para entrar a la web como `admin` (en Neon ya quedó la de `backend/.env`; usa la misma) |
 
 4. **Apply / Deploy**. Espera 2–5 minutos. Render mostrará una URL tipo
    `https://pivalsan.onrender.com` (si el nombre ya está ocupado, agrega un
@@ -78,9 +78,8 @@ New → Web Service → conecta `Pivalsan-Sistema`:
 - Start command: `npm --prefix backend run start:cloud`
 - Health check path: `/api/health`
 - Plan: **Free**, región **Ohio**
-- Variables: `NODE_VERSION=22`, `DB_HOST`, `DB_PORT=5432`, `DB_USER`,
-  `DB_PASSWORD`, `DB_NAME=neondb`, `DB_SSL=true`, `DB_SKIP_CREATE=true`,
-  `DB_TIMEZONE=America/Lima`, `ADMIN_PASSWORD`.
+- Variables: `NODE_VERSION=22`, `DATABASE_URL` (cadena pooled de Neon),
+  `DB_SKIP_CREATE=true`, `DB_TIMEZONE=America/Lima`, `ADMIN_PASSWORD`.
 
 ## 4. App de los repartidores ya configurada
 
@@ -130,7 +129,7 @@ hasta 60 s la primera vez) y quedará guardada.
 
 ## 6. Después de crear todo, avísame
 
-Con la URL de Render y los datos de Neon yo termino de configurar la app
+Con la URL de Render yo termino de configurar la app
 (APK/IPA con la dirección fija), la variable `PIVALSAN_SERVER_URL` y pruebo
 crear un pedido real. Si algo falla en Render, en **Logs** del servicio se ve el
 error (lo más común: un dedazo en `DB_HOST`, `DB_USER` o `DB_PASSWORD`).

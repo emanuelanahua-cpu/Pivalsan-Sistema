@@ -1,4 +1,5 @@
-# Despliegue GRATIS en Render (https://render.com) con base PostgreSQL en Neon.
+# Despliegue GRATIS en Render (https://render.com) con base PostgreSQL en Neon
+# (proyecto ya vinculado con `neon init`: winter-hill-30567126).
 # Guía paso a paso: DESPLIEGUE_GRATIS.md
 #
 # Render lee este archivo al crear un "Blueprint" desde el repositorio
@@ -16,18 +17,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DB_HOST
+      # Cadena de conexion de Neon (pooled): postgresql://...@ep-...-pooler...neon.tech/neondb?sslmode=require
+      - key: DATABASE_URL
         sync: false
-      - key: DB_PORT
-        value: "5432"
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        value: neondb
-      - key: DB_SSL
-        value: "true"
       - key: DB_SKIP_CREATE
         value: "true"
       - key: DB_TIMEZONE

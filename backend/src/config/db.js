@@ -3,27 +3,59 @@
 // Se mantiene la misma interfaz que usaba mysql2 (pool.query -> [filas, campos],
 // pool.getConnection() con beginTransaction/commit/rollback/release) para no
 // reescribir toda la lógica de los controladores.
+const path = require('path');
 const { Pool, types } = require('pg');
-require('dotenv').config();
+const dotenv = require('dotenv');
+
+// Variables de entorno: primero el .env.local de la raiz (Neon, escrito por
+// `neon init`) y luego backend/.env (configuracion local de la PC). Las
+// variables ya definidas en el entorno (Render, Docker, etc.) tienen prioridad.
+const RAIZ = path.resolve(__dirname, '..', '..', '..');
+dotenv.config({
+  path: [path.join(RAIZ, '.env.local'), path.join(RAIZ, 'backend', '.env')]
+});
 
 // PostgreSQL devuelve las columnas DATE como Date; las queremos como texto
 // 'YYYY-MM-DD' para que el frontend las reciba igual que antes.
 types.setTypeParser(1082, (v) => v);
 types.setTypeParser(1114, (v) => v);
 
-const poolConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT) || 5432,
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'panaderia_pivalsan',
+// Si existe DATABASE_URL (Neon, Render, etc.) se usa esa conexion; si no, se
+// usan las variables DB_* para PostgreSQL local.
+function limpiarUrl(valor) {
+  try {
+    const u = new URL(valor);
+    u.searchParams.delete('sslmode');
+    return u.toString();
+  } catch (_) {
+    return valor;
+  }
+}
+const databaseUrl = limpiarUrl((process.env.DATABASE_URL || '').trim());
+const usarUrl = databaseUrl.length > 0;
+const sslNeon = usarUrl || process.env.DB_SSL === 'true'
+  ? { rejectUnauthorized: false }
+  : false;
+
+const opcionesComunes = {
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 15000,
   // Fechas y horas en la zona horaria del negocio (no UTC).
   options: `-c timezone=${process.env.DB_TIMEZONE || 'America/Lima'}`,
-  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
+  ssl: sslNeon
 };
+
+const poolConfig = usarUrl
+  ? { connectionString: databaseUrl, ...opcionesComunes }
+  : {
+      host: process.env.DB_HOST || 'localhost',
+      port: Number(process.env.DB_PORT) || 5432,
+      user: process.env.DB_USER || 'postgres',
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_NAME || 'panaderia_pivalsan',
+      ...opcionesComunes
+    };
 
 const pgPool = new Pool(poolConfig);
 
