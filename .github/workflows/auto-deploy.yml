@@ -1,0 +1,21 @@
+name: Auto-despliegue en Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar despliegue en Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "Falta el secreto RENDER_DEPLOY_HOOK en GitHub" >&2
+            exit 1
+          fi
+          curl -fsS -X GET "$RENDER_DEPLOY_HOOK" > /dev/null
+          echo "Despliegue disparado en Render."
