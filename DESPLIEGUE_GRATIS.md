@@ -83,8 +83,11 @@ New → Web Service → conecta `Pivalsan-Sistema`:
 
 ## 4. App de los repartidores ya configurada
 
-La app no pide usuario: si se compila con la dirección fija, el repartidor la
-abre y entra directo a la lista de pedidos.
+La app no pide usuario: si se compila con la dirección fija, al abrir muestra
+la elección de área (**Reparto** o **Producción**) y cada área pide su PIN.
+
+PIN por defecto: Reparto `2468` y Producción `1357`. Se pueden cambiar en
+Render con las variables `PIN_REPARTO` y `PIN_PRODUCCION`.
 
 ### Opción A — GitHub Actions (recomendado, también genera el IPA de iPhone)
 
@@ -95,8 +98,8 @@ abre y entra directo a la lista de pedidos.
 2. Ejecuta el workflow: **Actions → Compilar Reparto Pivalsan (Android + iOS) →
    Run workflow**. O crea una etiqueta (`git tag v1.0.0 && git push origin v1.0.0`)
    para que además publique la Release con el APK y el IPA.
-3. Descarga el APK en el celular, instálalo y ábrelo: entra directo a Pedidos
-   (la primera vez puede tardar ~50 s si Render estaba dormido).
+3. Descarga el APK en el celular, instálalo y ábrelo: elige el área y escribe
+   su PIN (la primera vez puede tardar ~50 s si Render estaba dormido).
 
 ### Opción B — Compilar el APK en esta PC
 
@@ -122,6 +125,13 @@ hasta 60 s la primera vez) y quedará guardada.
   fecha de entrega **Hoy / Mañana / Elegir fecha** (calendario), productos
   − / +, observaciones y total. Sin usar papel: el repartidor anota los pedidos
   de mañana o de otra fecha y al llegar a la empresa ya están registrados.
+- **Entrega con pago**: botón **Entregar y cobrar**: elige método de pago
+  (Efectivo, Yape, Plin, Tarjeta), cobra todo el saldo pendiente y deja el
+  pedido entregado en una sola operación. **Cobrar** sigue disponible para
+  adelantos o pagos parciales.
+- **App Producción** (misma app, PIN propio): muestra solo productos y stock,
+  permite anotar lo producido del día y lo suma al stock con registro diario.
+  No muestra pedidos ni repartos.
 - **Funciona con datos móviles o Wi-Fi**: ya no exige estar en la misma red.
 - **`/api/red`** en Render devuelve automáticamente la URL pública
   (`https://TU-URL/reparto`) sin configurar nada extra; en la PC local sigue

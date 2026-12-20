@@ -124,6 +124,99 @@ exports.reparto = async (req, res, next) => {
   } catch (e) { next(e); }
 };
 
+// Entrega un pedido y, si queda saldo, registra el pago completo con el
+// método elegido. Todo ocurre en una sola transacción.
+// body: { metodo_pago_id?, usuario_id? }
+exports.entregar = async (req, res, next) => {
+  const conn = await pool.getConnection();
+  let enTransaccion = false;
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'id de pedido inválido' });
+    }
+    const { metodo_pago_id, usuario_id } = req.body || {};
+
+    await conn.beginTransaction();
+    enTransaccion = true;
+
+    const [[pedido]] = await conn.query(
+      'SELECT id, estado, total FROM pedidos WHERE id = ? FOR UPDATE',
+      [id]
+    );
+    if (!pedido) {
+      await conn.rollback();
+      enTransaccion = false;
+      return res.status(404).json({ error: 'Pedido no encontrado' });
+    }
+    if (pedido.estado === 'entregado') {
+      await conn.rollback();
+      enTransaccion = false;
+      return res.status(400).json({ error: 'El pedido ya está entregado' });
+    }
+    if (pedido.estado === 'cancelado') {
+      await conn.rollback();
+      enTransaccion = false;
+      return res.status(400).json({ error: 'El pedido está cancelado' });
+    }
+
+    const [[pagos]] = await conn.query(
+      'SELECT COALESCE(SUM(monto), 0) AS pagado FROM pagos WHERE pedido_id = ?',
+      [id]
+    );
+    const saldo = Math.max(0, Number(pedido.total) - Number(pagos.pagado));
+    let metodoNombre = null;
+
+    if (saldo > 0.009) {
+      const metodoId = Number(metodo_pago_id);
+      if (!Number.isInteger(metodoId) || metodoId <= 0) {
+        await conn.rollback();
+        enTransaccion = false;
+        return res.status(400).json({ error: 'Selecciona el método de pago' });
+      }
+      const [[metodo]] = await conn.query(
+        'SELECT id, nombre FROM metodos_pago WHERE id = ?',
+        [metodoId]
+      );
+      if (!metodo) {
+        await conn.rollback();
+        enTransaccion = false;
+        return res.status(400).json({ error: 'Método de pago no encontrado' });
+      }
+      const usuarioId = Number.isInteger(Number(usuario_id)) && Number(usuario_id) > 0
+        ? Number(usuario_id)
+        : 1;
+      await conn.query(
+        'INSERT INTO pagos (pedido_id, metodo_pago_id, usuario_id, monto) VALUES (?, ?, ?, ?)',
+        [id, metodoId, usuarioId, saldo]
+      );
+      metodoNombre = metodo.nombre;
+    }
+
+    await conn.query("UPDATE pedidos SET estado = 'entregado' WHERE id = ?", [id]);
+    await conn.commit();
+    enTransaccion = false;
+
+    const [[estado]] = await pool.query(
+      'SELECT * FROM vista_estado_pedidos WHERE pedido_id = ?',
+      [id]
+    );
+    res.json({
+      ok: true,
+      pedido: estado,
+      pago_registrado: saldo > 0.009 ? saldo : 0,
+      metodo_pago: metodoNombre
+    });
+  } catch (e) {
+    if (enTransaccion) {
+      try { await conn.rollback(); } catch (_) { /* sin transacción activa */ }
+    }
+    next(e);
+  } finally {
+    conn.release();
+  }
+};
+
 exports.cambiarEstado = async (req, res, next) => {
   try {
     const { estado } = req.body;

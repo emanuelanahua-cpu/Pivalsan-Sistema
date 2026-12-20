@@ -13,6 +13,8 @@ const cajaRoutes = require('./routes/caja');
 const facturasRoutes = require('./routes/facturas');
 const preciosRoutes = require('./routes/precios');
 const datosClienteRoutes = require('./routes/datosCliente');
+const accesoRoutes = require('./routes/acceso');
+const produccionRoutes = require('./routes/produccion');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +32,8 @@ app.use('/api/caja', cajaRoutes);
 app.use('/api/facturas', facturasRoutes);
 app.use('/api/precios', preciosRoutes);
 app.use('/api/datos-cliente', datosClienteRoutes);
+app.use('/api/acceso', accesoRoutes);
+app.use('/api/produccion', produccionRoutes);
 
 // Direcciones para abrir el sistema desde el celular.
 // - En local devuelve las IP de la red (Wi-Fi/Ethernet) para la misma red.
