@@ -38,7 +38,7 @@ function telefonoWhatsapp(tel) {
   return d.length === 9 ? `51${d}` : d;
 }
 
-export default function Reparto() {
+export default function Reparto({ onCambiarArea } = {}) {
   const esPantallaCompleta = /\/reparto\/?$/.test(window.location.pathname);
   const [pedidos, setPedidos] = useState([]);
   const [metodos, setMetodos] = useState([]);
@@ -187,6 +187,17 @@ export default function Reparto() {
             <strong>Reparto</strong>
             <small>Panadería Pivalsan · {new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</small>
           </div>
+          {onCambiarArea && (
+            <button
+              type="button"
+              className="reparto-refresh"
+              onClick={onCambiarArea}
+              aria-label="Cambiar área"
+              title="Cambiar área"
+            >
+              <Icon name="cambiar" />
+            </button>
+          )}
           <button
             type="button"
             className={`reparto-refresh ${refrescando ? 'is-spinning' : ''}`}

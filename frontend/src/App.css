@@ -263,3 +263,49 @@ body{margin:0;background:#f5f6f8;color:#202632;font-family:inherit;font-size:14p
 
 .reparto-red-remota{background:#eaf7ef;border-color:#cbe8d5;color:#225c3a}
 .reparto-red-remota button{color:#1f7a47;border-color:#c4e3d0}
+
+/* Acceso por área (celular / PWA) */
+.acceso-opciones{display:flex;flex-direction:column;gap:12px;padding:20px 14px 0}
+.acceso-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid #e8ebf0;border-radius:18px;padding:16px;box-shadow:0 4px 14px #24385b0a;color:#202632;min-height:84px}
+.acceso-card:active{transform:scale(.99)}
+.acceso-icono{width:48px;height:48px;border-radius:14px;background:#fdf1e3;color:#a8612a;display:grid;place-items:center;flex:none}
+.acceso-icono.grande{width:64px;height:64px;border-radius:18px;margin:0 auto 10px}
+.acceso-icono svg{width:26px;height:26px}
+.acceso-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acceso-texto strong{font-size:18px;letter-spacing:-.2px}
+.acceso-texto small{font-size:12px;color:#737b89}
+.acceso-flecha{font-size:26px;color:#a3adbb;line-height:1}
+.acceso-pin{display:flex;flex-direction:column;padding:18px 14px 0;text-align:center}
+.acceso-volver{align-self:flex-start;border:0;background:transparent;color:#4f5c70;font-weight:650;font-size:13px;padding:6px 0 14px}
+.acceso-pin h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+.acceso-pin p{font-size:13px;color:#737b89;margin:0 0 16px}
+.acceso-pin input{height:56px;border-radius:14px;border:1px solid #e2e7ef;background:#fff;text-align:center;font-size:24px;letter-spacing:8px;font-weight:700;color:#202632;width:100%;margin-bottom:12px}
+.acceso-pin input:focus{outline:none;border-color:#82b9ff;box-shadow:0 0 0 3px #2676df1a}
+.acceso-pin .reparto-error{margin:0 0 12px}
+.acceso-entrar{width:100%;grid-column:auto}
+
+/* Producción (celular / PWA) */
+.prod-seccion{padding:18px 14px 0}
+.prod-seccion h2{font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:#737b89;margin:0 0 10px}
+.prod-hoy{background:#fff;border:1px solid #e8ebf0;border-radius:16px;padding:6px 14px;box-shadow:0 4px 14px #24385b0a}
+.prod-hoy-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px;border-bottom:1px dashed #edf0f4}
+.prod-hoy-item:last-child{border-bottom:0}
+.prod-hoy-item strong{color:#267347}
+.prod-vacio-hoy{margin:0;font-size:13px;color:#8b94a3;background:#fff;border:1px dashed #e2e7ef;border-radius:14px;padding:13px 14px}
+.prod-lista{display:flex;flex-direction:column;gap:10px}
+.prod-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8ebf0;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #24385b0a}
+.prod-card.is-activo{border-color:#e6bd8c;box-shadow:0 4px 14px #ba733d24}
+.prod-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.prod-info strong{font-size:15px;color:#202632;overflow-wrap:anywhere}
+.prod-info small{font-size:12px;color:#737b89}
+.prod-stepper{display:flex;align-items:center;gap:6px;flex:none}
+.prod-stepper button{width:40px;height:40px;border-radius:12px;border:1px solid #dfe4eb;background:#f8fafc;color:#202632;font-size:20px;font-weight:700;line-height:1;display:grid;place-items:center}
+.prod-stepper button:disabled{opacity:.4}
+.prod-stepper span{min-width:34px;text-align:center;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.prod-guardar-wrap{padding:18px 14px 0}
+.prod-guardar-wrap .reparto-btn{width:100%;grid-column:auto}
+.prod-guardar-wrap p{margin:8px 0 0;text-align:center;font-size:12px;color:#7a8494}
+[data-theme=dark] .acceso-card,[data-theme=dark] .prod-card,[data-theme=dark] .prod-hoy,[data-theme=dark] .acceso-pin input{background:#1e2532;border-color:#2c3647;color:#e7ebf2}
+[data-theme=dark] .prod-info strong{color:#e7ebf2}
+[data-theme=dark] .acceso-pin input{color:#e7ebf2}
+[data-theme=dark] .prod-stepper button{background:#27303d;border-color:#2c3647;color:#e7ebf2}

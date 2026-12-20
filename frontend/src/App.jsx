@@ -3,6 +3,8 @@ import Inicio from './pages/Inicio.jsx';
 import Caja from './pages/Caja.jsx';
 import Pedidos from './pages/Pedidos.jsx';
 import Reparto from './pages/Reparto.jsx';
+import Acceso from './pages/Acceso.jsx';
+import Produccion from './pages/Produccion.jsx';
 import Pagos from './pages/Pagos.jsx';
 import Clientes from './pages/Clientes.jsx';
 import Productos from './pages/Productos.jsx';
@@ -28,9 +30,22 @@ const TABS = [
 export default function App() {
   // Ruta especial para el celular: http://IP:3000/reparto (sin menú lateral)
   if (/\/reparto\/?$/.test(window.location.pathname)) {
-    return <Reparto />;
+    return <AccesoMovil />;
   }
   return <AppShell />;
+}
+
+function AccesoMovil() {
+  const [sesion, setSesion] = useState(null);
+
+  if (!sesion) {
+    return <Acceso onEntrar={(area, pin) => setSesion({ area, pin })} />;
+  }
+  const cambiarArea = () => setSesion(null);
+  if (sesion.area === 'produccion') {
+    return <Produccion pin={sesion.pin} onCambiarArea={cambiarArea} />;
+  }
+  return <Reparto onCambiarArea={cambiarArea} />;
 }
 
 function AppShell() {
