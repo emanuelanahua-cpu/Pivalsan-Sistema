@@ -581,3 +581,9 @@ body{margin:0;background:#f5f6f8;color:#202632;font-family:inherit;font-size:14p
   .cuadro-producto{font-size:9px!important}
   .cuadro-sub{font-size:8.5px!important}
 }
+
+/* Acceso por repartidor en la web móvil */
+.acceso-modos{display:flex;gap:6px;padding:4px;border-radius:12px;background:#eef1f5;width:100%;margin-bottom:4px}
+.acceso-modos button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 8px;font-size:12.5px;font-weight:700;color:#556070}
+.acceso-modos button.is-active{background:#fff;color:#202632;box-shadow:0 2px 6px #1e2a3d14}
+.acceso-pin input + input{margin-top:10px}

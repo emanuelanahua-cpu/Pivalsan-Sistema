@@ -18,6 +18,7 @@ export const api = {
   patch: (path, body) => request(path, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: (path) => request(path, { method: 'DELETE' }),
   validarAcceso: (area, pin) => request('/acceso', { method: 'POST', body: JSON.stringify({ area, pin }) }),
+  validarRepartidor: (nombre, clave) => request('/acceso/repartidor', { method: 'POST', body: JSON.stringify({ nombre, clave }) }),
   produccion: {
     productos: (pin) => request('/produccion/productos', { headers: { 'X-Pin-Produccion': pin } }),
     hoy: (pin) => request('/produccion/hoy', { headers: { 'X-Pin-Produccion': pin } }),

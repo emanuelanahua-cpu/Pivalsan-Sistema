@@ -41,13 +41,13 @@ function AccesoMovil() {
   const [sesion, setSesion] = useState(null);
 
   if (!sesion) {
-    return <Acceso onEntrar={(area, pin) => setSesion({ area, pin })} />;
+    return <Acceso onEntrar={(datos) => setSesion(datos)} />;
   }
   const cambiarArea = () => setSesion(null);
   if (sesion.area === 'produccion') {
     return <Produccion pin={sesion.pin} onCambiarArea={cambiarArea} />;
   }
-  return <Reparto onCambiarArea={cambiarArea} />;
+  return <Reparto repartidor={sesion.repartidor} onCambiarArea={cambiarArea} />;
 }
 
 function AppShell() {

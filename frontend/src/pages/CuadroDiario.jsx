@@ -115,6 +115,7 @@ export default function CuadroDiario() {
                   <td>
                     <strong>{c.cliente}</strong>
                     {c.telefono && <div className="cuadro-sub">{c.telefono}</div>}
+                    {c.repartidores?.length > 0 && <div className="cuadro-sub">Repartidor: <strong>{c.repartidores.join(', ')}</strong></div>}
                     <div className="cuadro-sub">
                       {c.cantidad_pedidos} pedido{c.cantidad_pedidos === 1 ? '' : 's'} ·{' '}
                       <span className={`label ${ESTADO_PAGO_CLASE[c.estado_pago] || ''}`}>

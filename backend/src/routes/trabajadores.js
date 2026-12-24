@@ -5,6 +5,7 @@ router.get('/pagos', ctrl.listarPagos);
 router.post('/pagos', ctrl.crearPago);
 router.delete('/pagos/:id', ctrl.eliminarPago);
 
+router.get('/repartidores', ctrl.listarRepartidores);
 router.get('/', ctrl.listar);
 router.post('/', ctrl.crear);
 router.put('/:id', ctrl.actualizar);

@@ -6,14 +6,18 @@ import BuscadorSelect from '../components/BuscadorSelect.jsx';
 export default function Pedidos() {
   const [clientes, setClientes] = useState([]);
   const [productos, setProductos] = useState([]);
+  const [repartidores, setRepartidores] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [clienteId, setClienteId] = useState('');
+  const [repartidorId, setRepartidorId] = useState('');
   const [items, setItems] = useState([{ producto_id: '', cantidad: 1 }]);
   const [error, setError] = useState('');
 
   const cargarTodo = async () => {
-    const [c, p, ped] = await Promise.all([api.get('/clientes'), api.get('/productos'), api.get('/pedidos')]);
-    setClientes(c); setProductos(p); setPedidos(ped);
+    const [c, p, ped, rep] = await Promise.all([
+      api.get('/clientes'), api.get('/productos'), api.get('/pedidos'), api.get('/trabajadores/repartidores'),
+    ]);
+    setClientes(c); setProductos(p); setPedidos(ped); setRepartidores(rep);
   };
   useEffect(() => { cargarTodo(); }, []);
 
@@ -24,6 +28,7 @@ export default function Pedidos() {
     e.preventDefault();
     setError('');
     if (!clienteId) { setError('Selecciona un cliente.'); return; }
+    if (!repartidorId) { setError('Selecciona el repartidor responsable.'); return; }
     const itemsValidos = items.filter((i) => i.producto_id);
     if (!itemsValidos.length) { setError('Agrega al menos un producto.'); return; }
     if (itemsValidos.some((i) => !(Number(i.cantidad) > 0))) { setError('La cantidad debe ser mayor a 0.'); return; }
@@ -31,9 +36,11 @@ export default function Pedidos() {
       await api.post('/pedidos', {
         cliente_id: Number(clienteId),
         usuario_id: 1,
+        repartidor_id: Number(repartidorId),
         items: itemsValidos.map((i) => ({ producto_id: Number(i.producto_id), cantidad: Number(i.cantidad) })),
       });
       setClienteId('');
+      setRepartidorId('');
       setItems([{ producto_id: '', cantidad: 1 }]);
       cargarTodo();
     } catch (err) { setError(err.message); }
@@ -58,6 +65,22 @@ export default function Pedidos() {
                   emptyMessage="No se encontraron clientes"
                   clearLabel="Quitar cliente seleccionado"
                 />
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="col-sm-2 control-label">Repartidor</label>
+              <div className="col-sm-6">
+                <select
+                  className="form-control"
+                  value={repartidorId}
+                  onChange={(e) => setRepartidorId(e.target.value)}
+                  aria-label="Repartidor responsable"
+                  required
+                >
+                  <option value="">-- ¿Quién es el repartidor responsable? --</option>
+                  {repartidores.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                </select>
+                {!repartidores.length && <p className="ayuda-campo">No hay repartidores activos. Regístralos en <strong>Trabajadores</strong> con su clave de acceso.</p>}
               </div>
             </div>
             {items.map((item, idx) => (
@@ -92,16 +115,16 @@ export default function Pedidos() {
       </div>
       {error && <div className="alert alert-danger">{error}</div>}
       <table className="table table-striped table-bordered table-hover">
-        <thead><tr className="active"><th>#</th><th>Cliente</th><th className="num">Total</th><th className="num">Pagado</th><th className="num">Saldo</th><th>Estado pago</th></tr></thead>
+        <thead><tr className="active"><th>#</th><th>Cliente</th><th>Repartidor responsable</th><th className="num">Total</th><th className="num">Pagado</th><th className="num">Saldo</th><th>Estado pago</th></tr></thead>
         <tbody>
           {pedidos.map((p) => (
             <tr key={p.pedido_id}>
-              <td>{p.pedido_id}</td><td>{p.cliente}</td>
+              <td>{p.pedido_id}</td><td>{p.cliente}</td><td>{p.repartidor || 'Sin asignar'}</td>
               <td className="num">{money(p.total)}</td><td className="num">{money(p.total_pagado)}</td><td className="num">{money(p.saldo)}</td>
               <td><span className={`label ${ESTADO_PAGO_CLASE[p.estado_pago]}`}>{ESTADO_PAGO_LABEL[p.estado_pago]}</span></td>
             </tr>
           ))}
-          {!pedidos.length && <tr><td colSpan="6" className="text-center">No hay pedidos.</td></tr>}
+          {!pedidos.length && <tr><td colSpan="7" className="text-center">No hay pedidos.</td></tr>}
         </tbody>
       </table>
     </>

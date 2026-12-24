@@ -11,7 +11,7 @@ exports.crear = async (req, res, next) => {
   try {
     const {
       cliente_id, usuario_id, fecha_entrega, observaciones, items,
-      metodo_pago_id, monto_pago
+      metodo_pago_id, monto_pago, repartidor_id
     } = req.body;
     if (!cliente_id || !usuario_id || !Array.isArray(items) || !items.length) {
       return res.status(400).json({ error: 'cliente_id, usuario_id e items son requeridos' });
@@ -41,12 +41,25 @@ exports.crear = async (req, res, next) => {
       return res.status(400).json({ error: 'Selecciona el método de pago' });
     }
 
+    let repartidorId = null;
+    if (repartidor_id !== undefined && repartidor_id !== null && repartidor_id !== '') {
+      repartidorId = Number(repartidor_id);
+      if (!Number.isInteger(repartidorId) || repartidorId <= 0) {
+        return res.status(400).json({ error: 'El repartidor responsable no es válido' });
+      }
+      const [[rep]] = await conn.query(
+        'SELECT id FROM trabajadores WHERE id = ? AND activo = TRUE',
+        [repartidorId]
+      );
+      if (!rep) return res.status(400).json({ error: 'El repartidor responsable no existe o está inactivo' });
+    }
+
     await conn.beginTransaction();
     enTransaccion = true;
 
     const [pedidoResult] = await conn.query(
-      'INSERT INTO pedidos (cliente_id, usuario_id, fecha_entrega, observaciones, total) VALUES (?, ?, ?, ?, 0) RETURNING id',
-      [cliente_id, usuario_id, fecha_entrega || null, observaciones || null]
+      'INSERT INTO pedidos (cliente_id, usuario_id, fecha_entrega, observaciones, total, repartidor_id) VALUES (?, ?, ?, ?, 0, ?) RETURNING id',
+      [cliente_id, usuario_id, fecha_entrega || null, observaciones || null, repartidorId]
     );
     const pedidoId = pedidoResult.insertId;
 
@@ -87,7 +100,7 @@ exports.crear = async (req, res, next) => {
     await conn.commit();
     enTransaccion = false;
 
-    res.status(201).json({ pedido_id: pedidoId, total, pago_registrado: pagoRegistrado });
+    res.status(201).json({ pedido_id: pedidoId, total, pago_registrado: pagoRegistrado, repartidor_id: repartidorId });
   } catch (e) {
     if (enTransaccion) {
       try { await conn.rollback(); } catch (_) { /* sin transacción activa */ }
@@ -101,17 +114,19 @@ exports.crear = async (req, res, next) => {
 // Lista pedidos con su estado de pago calculado (usa la vista vista_estado_pedidos)
 exports.listar = async (req, res, next) => {
   try {
-    const { fecha } = req.query;
-    let sql = 'SELECT * FROM vista_estado_pedidos ORDER BY pedido_id DESC';
-    const params = [];
-    if (fecha) {
-      sql = `SELECT v.* FROM vista_estado_pedidos v
-             JOIN pedidos p ON p.id = v.pedido_id
-             WHERE p.fecha_pedido::date = ?
-             ORDER BY v.pedido_id DESC`;
-      params.push(fecha);
-    }
-    const [rows] = await pool.query(sql, params);
+    const { fecha, repartidor_id } = req.query;
+    const where = []; const params = [];
+    if (fecha) { where.push('p.fecha_pedido::date = ?'); params.push(fecha); }
+    if (repartidor_id) { where.push('p.repartidor_id = ?'); params.push(repartidor_id); }
+    const [rows] = await pool.query(
+      `SELECT v.*, p.repartidor_id, COALESCE(t.nombre, 'Sin asignar') AS repartidor
+       FROM vista_estado_pedidos v
+       JOIN pedidos p ON p.id = v.pedido_id
+       LEFT JOIN trabajadores t ON t.id = p.repartidor_id
+       ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+       ORDER BY v.pedido_id DESC`,
+      params
+    );
     res.json(rows);
   } catch (e) { next(e); }
 };
@@ -119,7 +134,14 @@ exports.listar = async (req, res, next) => {
 // Responde directamente la pregunta del cuaderno: reservado / adelanto / pagado
 exports.estado = async (req, res, next) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM vista_estado_pedidos WHERE pedido_id = ?', [req.params.id]);
+    const [rows] = await pool.query(
+      `SELECT v.*, p.repartidor_id, COALESCE(t.nombre, 'Sin asignar') AS repartidor
+       FROM vista_estado_pedidos v
+       JOIN pedidos p ON p.id = v.pedido_id
+       LEFT JOIN trabajadores t ON t.id = p.repartidor_id
+       WHERE v.pedido_id = ?`,
+      [req.params.id]
+    );
     if (!rows.length) return res.status(404).json({ error: 'Pedido no encontrado' });
     res.json(rows[0]);
   } catch (e) { next(e); }
@@ -131,16 +153,23 @@ exports.estado = async (req, res, next) => {
 exports.reparto = async (req, res, next) => {
   try {
     const filtro = String(req.query.filtro || 'todos').toLowerCase();
-    let where = '';
+    const condiciones = [];
+    const params = [];
     if (filtro === 'hoy') {
-      where = "WHERE COALESCE(p.fecha_entrega::date, p.fecha_pedido::date) = CURRENT_DATE";
+      condiciones.push("COALESCE(p.fecha_entrega::date, p.fecha_pedido::date) = CURRENT_DATE");
     } else if (filtro === 'pendientes') {
-      where = "WHERE p.estado IN ('reservado', 'en_preparacion')";
+      condiciones.push("p.estado IN ('reservado', 'en_preparacion')");
     }
+    if (req.query.repartidor_id) {
+      condiciones.push('p.repartidor_id = ?');
+      params.push(Number(req.query.repartidor_id));
+    }
+    const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
     const [rows] = await pool.query(
       `SELECT v.pedido_id, v.cliente_id, v.cliente, v.estado, v.total, v.total_pagado,
               v.saldo, v.estado_pago, c.telefono, p.fecha_pedido, p.fecha_entrega,
-              p.observaciones,
+              p.observaciones, p.repartidor_id,
+              COALESCE(t.nombre, 'Sin asignar') AS repartidor,
               COALESCE((
                 SELECT json_agg(json_build_object(
                   'producto', pr.nombre,
@@ -155,6 +184,7 @@ exports.reparto = async (req, res, next) => {
        FROM vista_estado_pedidos v
        JOIN pedidos p ON p.id = v.pedido_id
        JOIN clientes c ON c.id = v.cliente_id
+       LEFT JOIN trabajadores t ON t.id = p.repartidor_id
        ${where}
        ORDER BY CASE p.estado
                   WHEN 'en_preparacion' THEN 0
@@ -164,7 +194,7 @@ exports.reparto = async (req, res, next) => {
                 END,
                 COALESCE(p.fecha_entrega, p.fecha_pedido) ASC,
                 p.id DESC`,
-      []
+      params
     );
     res.json(rows);
   } catch (e) { next(e); }
@@ -286,9 +316,11 @@ exports.cuadroDia = async (req, res, next) => {
 
     const [pedidos] = await pool.query(
       `SELECT p.id, p.cliente_id, c.nombre AS cliente, c.telefono, p.total, p.estado,
+              COALESCE(t.nombre, 'Sin asignar') AS repartidor,
               COALESCE((SELECT SUM(pg.monto) FROM pagos pg WHERE pg.pedido_id = p.id), 0) AS pagado
        FROM pedidos p
        JOIN clientes c ON c.id = p.cliente_id
+       LEFT JOIN trabajadores t ON t.id = p.repartidor_id
        WHERE p.fecha_pedido::date = ?::date AND p.estado <> 'cancelado'
        ORDER BY c.nombre, p.id`,
       [fecha]
@@ -322,12 +354,14 @@ exports.cuadroDia = async (req, res, next) => {
           telefono: p.telefono,
           pedidos: [],
           productos: new Map(),
+          repartidores: new Set(),
           total: 0,
           pagado: 0,
         });
       }
       const cli = porCliente.get(p.cliente_id);
-      cli.pedidos.push({ pedido_id: p.id, estado: p.estado, total: Number(p.total) });
+      cli.pedidos.push({ pedido_id: p.id, estado: p.estado, total: Number(p.total), repartidor: p.repartidor });
+      if (p.repartidor) cli.repartidores.add(p.repartidor);
       cli.total += Number(p.total);
       cli.pagado += Number(p.pagado);
       for (const d of detallePorPedido.get(p.id) || []) {
@@ -346,6 +380,7 @@ exports.cuadroDia = async (req, res, next) => {
       const saldo = Math.max(0, r2(total - pagado));
       return {
         ...c,
+        repartidores: [...c.repartidores],
         productos: [...c.productos.values()].map((x) => ({ ...x, subtotal: r2(x.subtotal) })),
         total,
         pagado,

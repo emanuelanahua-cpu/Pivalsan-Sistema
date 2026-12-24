@@ -38,7 +38,7 @@ function telefonoWhatsapp(tel) {
   return d.length === 9 ? `51${d}` : d;
 }
 
-export default function Reparto({ onCambiarArea } = {}) {
+export default function Reparto({ onCambiarArea, repartidor } = {}) {
   const esPantallaCompleta = /\/reparto\/?$/.test(window.location.pathname);
   const [pedidos, setPedidos] = useState([]);
   const [metodos, setMetodos] = useState([]);
@@ -70,8 +70,9 @@ export default function Reparto({ onCambiarArea } = {}) {
     else setCargando(true);
     setError('');
     try {
+      const filtroRep = repartidor?.id ? `&repartidor_id=${repartidor.id}` : '';
       const [lista, mets] = await Promise.all([
-        api.get('/pedidos/reparto?filtro=todos'),
+        api.get(`/pedidos/reparto?filtro=todos${filtroRep}`),
         api.get('/metodos-pago'),
       ]);
       setPedidos(lista);
@@ -82,7 +83,7 @@ export default function Reparto({ onCambiarArea } = {}) {
       setCargando(false);
       setRefrescando(false);
     }
-  }, []);
+  }, [repartidor?.id]);
 
   useEffect(() => { cargar(); }, [cargar]);
 
@@ -184,8 +185,8 @@ export default function Reparto({ onCambiarArea } = {}) {
         <header className="reparto-header">
           <span className="reparto-brand"><Icon name="reparto" /></span>
           <div className="reparto-titulo">
-            <strong>Reparto</strong>
-            <small>Panadería Pivalsan · {new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</small>
+            <strong>{repartidor ? repartidor.nombre : 'Reparto'}</strong>
+            <small>{repartidor ? `Repartidor · ${new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}` : `Panadería Pivalsan · ${new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}`}</small>
           </div>
           {onCambiarArea && (
             <button

@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { money, fecha as fmtFecha, hoyISO } from '../lib/format.js';
 
 const FUNCIONES = ['Repartidor', 'Vendedor', 'Maestro panadero', 'Ayudante', 'Cajero', 'Limpieza', 'Administrador', 'Otro'];
-const FORM_VACIO = { nombre: '', funcion: 'Repartidor', telefono: '' };
+const FORM_VACIO = { nombre: '', funcion: 'Repartidor', telefono: '', usuario: '', clave: '' };
 const PAGO_VACIO = { trabajador_id: '', monto: '', fecha: hoyISO(), descripcion: '' };
 
 export default function Trabajadores() {
@@ -29,11 +29,20 @@ export default function Trabajadores() {
     e.preventDefault();
     setError(''); setOk('');
     try {
+      const body = {
+        nombre: form.nombre,
+        funcion: form.funcion,
+        telefono: form.telefono,
+        usuario: form.usuario,
+      };
+      // En edición, la clave vacía significa "mantener la actual"
+      if (form.clave) body.clave = form.clave;
+      else if (!editando) body.clave = '';
       if (editando) {
-        await api.put(`/trabajadores/${editando.id}`, form);
+        await api.put(`/trabajadores/${editando.id}`, body);
         setOk('Trabajador actualizado');
       } else {
-        await api.post('/trabajadores', form);
+        await api.post('/trabajadores', body);
         setOk('Trabajador registrado');
       }
       setForm(FORM_VACIO);
@@ -44,7 +53,7 @@ export default function Trabajadores() {
 
   const editar = (t) => {
     setEditando(t);
-    setForm({ nombre: t.nombre || '', funcion: t.funcion || 'Repartidor', telefono: t.telefono || '' });
+    setForm({ nombre: t.nombre || '', funcion: t.funcion || 'Repartidor', telefono: t.telefono || '', usuario: t.usuario || '', clave: '' });
     setOk('');
   };
 
@@ -101,23 +110,29 @@ export default function Trabajadores() {
               </select>
             </div>{' '}
             <div className="form-group"><input className="form-control" placeholder="Teléfono (opcional)" aria-label="Teléfono" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} /></div>{' '}
+            <div className="form-group"><input className="form-control" placeholder="Usuario app (opcional)" aria-label="Usuario de acceso a la app" title="Usuario para entrar a la app; si lo dejas vacío usa su nombre" value={form.usuario} onChange={(e) => setForm({ ...form, usuario: e.target.value })} /></div>{' '}
+            <div className="form-group"><input className="form-control" type="password" autoComplete="new-password" placeholder={editando ? 'Clave (dejar para mantener)' : 'Clave de acceso a la app'} aria-label="Clave de acceso a la app" value={form.clave} onChange={(e) => setForm({ ...form, clave: e.target.value })} required={!editando && /repartidor/i.test(form.funcion)} /></div>{' '}
             <button type="submit" className="btn btn-success"><i className="glyphicon glyphicon-plus"></i> {editando ? 'Guardar cambios' : 'Registrar'}</button>
             {editando && <button type="button" className="btn btn-default" onClick={cancelarEdicion}>Cancelar</button>}
           </form>
-          <p className="ayuda-campo">El nombre se registra una sola vez con su función; luego solo eliges al trabajador al pagarle o al asignarle un carro.</p>
+          <p className="ayuda-campo">Cada <strong>repartidor</strong> necesita una <strong>clave</strong> (mínimo 4 caracteres) para entrar a la app con su nombre y ver sus pedidos. El usuario es opcional: si lo dejas vacío, entrará con su nombre. En edición, deja la clave en blanco para mantener la actual.</p>
         </div>
       </div>
 
       <h3>Personal registrado</h3>
       <div className="tabla-scroll">
         <table className="table table-striped table-bordered table-hover">
-          <thead><tr className="active"><th>Nombre</th><th>Función</th><th>Teléfono</th><th>Estado</th><th className="acciones">Acciones</th></tr></thead>
+          <thead><tr className="active"><th>Nombre</th><th>Función</th><th>Teléfono</th><th>Acceso app</th><th>Estado</th><th className="acciones">Acciones</th></tr></thead>
           <tbody>
             {trabajadores.map((t) => (
               <tr key={t.id} className={t.activo ? undefined : 'fila-inactiva'}>
                 <td>{t.nombre}</td>
                 <td>{t.funcion}</td>
                 <td>{t.telefono || '—'}</td>
+                <td>
+                  {t.usuario ? <><strong>{t.usuario}</strong><br /></> : null}
+                  <span className={`label ${t.tiene_clave ? 'label-info' : 'label-default'}`}>{t.tiene_clave ? 'Clave lista' : 'Sin clave'}</span>
+                </td>
                 <td><span className={`label ${t.activo ? 'label-success' : 'label-default'}`}>{t.activo ? 'Activo' : 'Inactivo'}</span></td>
                 <td className="acciones">
                   <button type="button" className="btn btn-primary btn-xs" onClick={() => editar(t)}><i className="glyphicon glyphicon-pencil"></i> Editar</button>{' '}
@@ -127,7 +142,7 @@ export default function Trabajadores() {
                 </td>
               </tr>
             ))}
-            {!trabajadores.length && <tr><td colSpan="5" className="text-center">Aún no hay trabajadores registrados.</td></tr>}
+            {!trabajadores.length && <tr><td colSpan="6" className="text-center">Aún no hay trabajadores registrados.</td></tr>}
           </tbody>
         </table>
       </div>

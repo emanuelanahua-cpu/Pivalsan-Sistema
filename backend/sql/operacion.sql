@@ -70,3 +70,13 @@ CREATE TABLE IF NOT EXISTS carga_detalle (
     unidades_retornadas INT NOT NULL DEFAULT 0 CHECK (unidades_retornadas >= 0)
 );
 CREATE INDEX IF NOT EXISTS idx_carga_detalle_carga ON carga_detalle (carga_id);
+
+-- Acceso propio de cada repartidor a la app (usuario/nombre + clave)
+ALTER TABLE trabajadores ADD COLUMN IF NOT EXISTS usuario VARCHAR(80);
+ALTER TABLE trabajadores ADD COLUMN IF NOT EXISTS clave_hash VARCHAR(120);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_trabajadores_usuario
+    ON trabajadores (lower(usuario)) WHERE usuario IS NOT NULL;
+
+-- Repartidor responsable asignado a cada pedido
+ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS repartidor_id INT REFERENCES trabajadores(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_pedidos_repartidor ON pedidos (repartidor_id);
