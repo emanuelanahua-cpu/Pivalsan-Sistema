@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx';
 
 const MODULES = [
   { id: 'pedidos', title: 'Pedidos', desc: 'Cada pedido, en su lugar.', color: 'blue' },
+  { id: 'cuadro', title: 'Cuadro diario', desc: 'Clientes, productos y pago por día.', color: 'green' },
   { id: 'pagos', title: 'Pagos', desc: 'Pagos y adelantos al día.', color: 'green' },
   { id: 'clientes', title: 'Clientes', desc: 'Historial de ventas de cada cliente.', color: 'purple' },
   { id: 'productos', title: 'Productos', desc: 'Precios, stock y unidades por caja.', color: 'orange' },

@@ -548,3 +548,36 @@ body{margin:0;background:#f5f6f8;color:#202632;font-family:inherit;font-size:14p
   .retorno-card{padding:12px}
   .retorno-totales{grid-template-columns:1fr 1fr}
 }
+
+/* Cuadro diario imprimible (autoventa) */
+.cuadro-controles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cuadro-controles .form-control{width:auto;min-width:150px;height:36px}
+.cuadro-resumen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.cuadro-resumen>div{background:#faf6ef;border:1px solid #e6dccf;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.cuadro-resumen small{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:#8b7a69;font-weight:700}
+.cuadro-resumen strong{font-size:15px;color:#25303f;font-variant-numeric:tabular-nums}
+.cuadro-resumen .destacado{background:#fff4e3;border-color:#ecd6b4}
+.cuadro-resumen .destacado strong{color:#8c5f19}
+.cuadro-tabla{font-size:11.5px}
+.cuadro-tabla td{vertical-align:top}
+.cuadro-tabla .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cuadro-producto{display:flex;justify-content:space-between;gap:10px;padding:1px 0;font-size:11px}
+.cuadro-producto .num{color:#6b7686}
+.cuadro-sub{font-size:10px;color:#8b7a69;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cuadro-sub .label{font-size:9px;padding:2px 6px;border-radius:6px}
+.cuadro-fila-reservado_sin_pago td:last-child{color:#a33b2f}
+.cuadro-fila-adelanto_parcial td:last-child{color:#8c5f19}
+.cuadro-fila-pagado_completo td:last-child{color:#267347}
+@media(max-width:767px){
+  .cuadro-resumen{grid-template-columns:1fr 1fr}
+  .cuadro-tabla{font-size:10px}
+}
+@media print{
+  .cuadro-a4{display:block!important}
+  .cuadro-resumen{grid-template-columns:repeat(5,1fr)!important}
+  .cuadro-resumen>div{background:#fafafa!important;border-color:#ccc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cuadro-tabla{font-size:9.5px!important}
+  .cuadro-tabla th,.cuadro-tabla td{padding:5px 6px!important}
+  .cuadro-producto{font-size:9px!important}
+  .cuadro-sub{font-size:8.5px!important}
+}

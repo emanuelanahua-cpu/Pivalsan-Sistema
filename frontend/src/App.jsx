@@ -9,6 +9,7 @@ import Pagos from './pages/Pagos.jsx';
 import Clientes from './pages/Clientes.jsx';
 import Productos from './pages/Productos.jsx';
 import Facturas from './pages/Facturas.jsx';
+import CuadroDiario from './pages/CuadroDiario.jsx';
 import RetornoCarro from './pages/RetornoCarro.jsx';
 import Trabajadores from './pages/Trabajadores.jsx';
 import Icon from './components/Icon.jsx';
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'inicio', label: 'Inicio', Component: Inicio },
   { id: 'caja', label: 'Caja y cierres', Component: Caja },
   { id: 'pedidos', label: 'Pedidos', Component: Pedidos },
+  { id: 'cuadro', label: 'Cuadro diario', Component: CuadroDiario },
   { id: 'reparto', label: 'Reparto', Component: Reparto },
   { id: 'retorno', label: 'Retorno de carro', Component: RetornoCarro },
   { id: 'pagos', label: 'Pagos', Component: Pagos },

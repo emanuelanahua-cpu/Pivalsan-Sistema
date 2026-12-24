@@ -272,3 +272,113 @@ exports.cambiarEstado = async (req, res, next) => {
     res.json({ ok: true });
   } catch (e) { next(e); }
 };
+
+// Cuadro del día para imprimir: por cada cliente que pidió ese día,
+// los productos pedidos (agrupados), lo que debe pagar y el resumen total.
+// GET /api/pedidos/cuadro-dia?fecha=YYYY-MM-DD
+exports.cuadroDia = async (req, res, next) => {
+  try {
+    const { hoyLocal } = require('../lib/fecha');
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.fecha || ''))
+      ? req.query.fecha
+      : hoyLocal();
+    const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+    const [pedidos] = await pool.query(
+      `SELECT p.id, p.cliente_id, c.nombre AS cliente, c.telefono, p.total, p.estado,
+              COALESCE((SELECT SUM(pg.monto) FROM pagos pg WHERE pg.pedido_id = p.id), 0) AS pagado
+       FROM pedidos p
+       JOIN clientes c ON c.id = p.cliente_id
+       WHERE p.fecha_pedido::date = ?::date AND p.estado <> 'cancelado'
+       ORDER BY c.nombre, p.id`,
+      [fecha]
+    );
+
+    const ids = pedidos.map((p) => p.id);
+    let detalles = [];
+    if (ids.length) {
+      [detalles] = await pool.query(
+        `SELECT d.pedido_id, d.producto_id, pr.nombre AS producto, d.cantidad, d.precio_unitario, d.subtotal
+         FROM detalle_pedido d
+         JOIN productos pr ON pr.id = d.producto_id
+         WHERE d.pedido_id = ANY(?::int[])
+         ORDER BY d.id`,
+        [ids]
+      );
+    }
+
+    const detallePorPedido = new Map();
+    for (const d of detalles) {
+      if (!detallePorPedido.has(d.pedido_id)) detallePorPedido.set(d.pedido_id, []);
+      detallePorPedido.get(d.pedido_id).push(d);
+    }
+
+    const porCliente = new Map();
+    for (const p of pedidos) {
+      if (!porCliente.has(p.cliente_id)) {
+        porCliente.set(p.cliente_id, {
+          cliente_id: p.cliente_id,
+          cliente: p.cliente,
+          telefono: p.telefono,
+          pedidos: [],
+          productos: new Map(),
+          total: 0,
+          pagado: 0,
+        });
+      }
+      const cli = porCliente.get(p.cliente_id);
+      cli.pedidos.push({ pedido_id: p.id, estado: p.estado, total: Number(p.total) });
+      cli.total += Number(p.total);
+      cli.pagado += Number(p.pagado);
+      for (const d of detallePorPedido.get(p.id) || []) {
+        const prev = cli.productos.get(d.producto_id) || {
+          producto_id: d.producto_id, producto: d.producto, cantidad: 0, subtotal: 0,
+        };
+        prev.cantidad += Number(d.cantidad);
+        prev.subtotal += Number(d.subtotal);
+        cli.productos.set(d.producto_id, prev);
+      }
+    }
+
+    const clientes = [...porCliente.values()].map((c) => {
+      const total = r2(c.total);
+      const pagado = r2(c.pagado);
+      const saldo = Math.max(0, r2(total - pagado));
+      return {
+        ...c,
+        productos: [...c.productos.values()].map((x) => ({ ...x, subtotal: r2(x.subtotal) })),
+        total,
+        pagado,
+        saldo,
+        cantidad_pedidos: c.pedidos.length,
+        estado_pago: saldo <= 0.009 ? 'pagado_completo' : (pagado > 0.009 ? 'adelanto_parcial' : 'reservado_sin_pago'),
+      };
+    });
+
+    const totales = {
+      clientes: clientes.length,
+      pedidos: pedidos.length,
+      total: r2(clientes.reduce((s, c) => s + c.total, 0)),
+      pagado: r2(clientes.reduce((s, c) => s + c.pagado, 0)),
+      por_cobrar: r2(clientes.reduce((s, c) => s + c.saldo, 0)),
+    };
+
+    res.json({ fecha, clientes, totales });
+  } catch (e) { next(e); }
+};
+
+// Días que tienen pedidos (para elegir rápido qué cuadro imprimir)
+exports.dias = async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT to_char(fecha_pedido::date, 'YYYY-MM-DD') AS fecha,
+              COUNT(*)::int AS pedidos,
+              COALESCE(SUM(total), 0) AS total
+       FROM pedidos
+       WHERE estado <> 'cancelado'
+       GROUP BY 1
+       ORDER BY 1 DESC`
+    );
+    res.json(rows);
+  } catch (e) { next(e); }
+};
