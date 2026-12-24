@@ -309,3 +309,242 @@ body{margin:0;background:#f5f6f8;color:#202632;font-family:inherit;font-size:14p
 [data-theme=dark] .prod-info strong{color:#e7ebf2}
 [data-theme=dark] .acceso-pin input{color:#e7ebf2}
 [data-theme=dark] .prod-stepper button{background:#27303d;border-color:#2c3647;color:#e7ebf2}
+
+/* =========================================================
+   Utilidades generales (nueva operación)
+   ========================================================= */
+.ayuda-campo{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.page-header-flex{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-header-flex h1{margin-top:10px}
+.acciones-header{display:flex;gap:10px;flex-wrap:wrap}
+.subtitulo{margin:6px 0 0;color:var(--muted);font-size:13px}
+.panel-heading-flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.input-compacto{height:36px!important;padding:6px 10px!important;font-size:13px!important}
+.enlace-cliente{border:0;background:transparent;padding:0;color:#0865d9;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:#0865d94d;text-underline-offset:3px}
+.enlace-cliente:hover{color:#064fa8}
+.linea-producto{padding:1px 0;font-size:12.5px}
+.estado-pedido{margin-top:5px;font-size:11px;color:var(--muted)}
+.fila-inactiva{opacity:.55}
+.opcion-check{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:#445064;margin:0;font-size:13px}
+.opcion-check input{width:17px;height:17px;accent-color:#2f7d4d}
+.rango-etiqueta{margin-left:10px;font-size:12px;color:var(--muted)}
+.solo-impresion{display:none}
+
+/* =========================================================
+   Documentos A4 (factura, tabla de cliente, cierres)
+   ========================================================= */
+.doc-a4,.factura-a4{
+  width:210mm;max-width:100%;min-height:297mm;margin:20px auto;padding:14mm 13mm;
+  background:#fff;color:#1e2633;border:1px solid #e3e0d8;border-radius:6px;
+  box-shadow:0 14px 40px #1e2a3d1f;box-sizing:border-box;
+}
+.doc-header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:2px solid #c58a52;padding-bottom:12px;margin-bottom:16px}
+.doc-header h1{margin:0;font-size:23px;letter-spacing:-.5px;color:#7a3f1d}
+.doc-header p{margin:4px 0 0;font-size:12px;color:#6c5a4c}
+.doc-header-right{text-align:right;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#435064}
+.doc-header-right strong{font-size:15px;color:#1e2633}
+.doc-tabla{width:100%;border-collapse:collapse;font-size:11px;margin:0}
+.doc-tabla th,.doc-tabla td{border:1px solid #d8cabb;padding:7px 8px;text-align:left;vertical-align:top}
+.doc-tabla thead th{background:#f6eee2;color:#5c4a3a;font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+.doc-tabla tfoot th{background:#faf6ef;font-weight:700}
+.doc-tabla .num{text-align:right;font-variant-numeric:tabular-nums}
+.doc-footer{margin-top:18px;border-top:1px solid #e4d9cb;padding-top:9px;text-align:center;font-size:10px;color:#8d7b6a}
+
+/* Factura A4 */
+.barra-impresion{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.factura-a4{display:flex;flex-direction:column;font-size:12px;padding:0;overflow:hidden}
+.factura-cabecera{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:14mm 14mm 8mm;background:linear-gradient(120deg,#fbf3e7,#fffaf3);border-bottom:2px solid #c58a52}
+.factura-marca{display:flex;align-items:center;gap:12px}
+.factura-logo{width:54px;height:54px;border-radius:16px;background:#b96f38;color:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 6px 14px #a8612a33}
+.factura-marca h1{margin:0;font-size:25px;letter-spacing:-.6px;color:#6e3918}
+.factura-marca p{margin:3px 0 0;font-size:11px;color:#8a6c52}
+.factura-numero{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.factura-numero span{font-size:10px;letter-spacing:2.4px;color:#9a7a5d;font-weight:700}
+.factura-numero strong{font-size:19px;color:#1e2633;letter-spacing:-.3px}
+.factura-estado{font-style:normal;font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;background:#fff3df;color:#8c5f19;border:1px solid #efdcb8}
+.factura-estado.estado-pagada{background:#e7f5ec;color:#267347;border-color:#c9e5d3}
+.factura-estado.estado-anulada{background:#eef0f3;color:#5c6675;border-color:#dbe0e7}
+.factura-datos{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;padding:8mm 14mm 4mm}
+.factura-bloque h2{margin:0 0 6px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a07955}
+.factura-bloque table{width:100%;border-collapse:collapse;font-size:11.5px}
+.factura-bloque th{text-align:left;font-weight:600;color:#7b8798;padding:3px 8px 3px 0;white-space:nowrap;vertical-align:top;width:34%}
+.factura-bloque td{padding:3px 0;color:#1e2633;font-weight:550;overflow-wrap:anywhere}
+.factura-bloque-der{border-left:1px solid #eadfce;padding-left:14px}
+.factura-tabla{width:calc(100% - 28mm);margin:4mm auto 0;border-collapse:collapse;font-size:11.5px}
+.factura-tabla th{background:#7a3f1d;color:#fff8ef;padding:8px 9px;text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid #7a3f1d}
+.factura-tabla td{padding:7px 9px;border:1px solid #e3d7c8;vertical-align:top}
+.factura-tabla tbody tr:nth-child(even) td{background:#fdfaf6}
+.factura-tabla .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.factura-fila-vacia td{height:22px;background:#fff!important}
+.factura-vacio{text-align:center;color:#8c96a5;padding:18px!important}
+.factura-resumen{display:grid;grid-template-columns:1fr 92mm;gap:14px;align-items:start;padding:7mm 14mm 0;flex:1}
+.factura-letras{background:#fbf6ef;border:1px solid #ecdfcd;border-radius:10px;padding:12px 14px;align-self:stretch}
+.factura-letras span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:#a07955;font-weight:700;margin-bottom:5px}
+.factura-letras strong{display:block;font-size:11.5px;line-height:1.5;color:#4a3a2c}
+.factura-letras p{margin:10px 0 0;font-size:11px;color:#556070;line-height:1.45}
+.factura-totales{width:100%;border-collapse:collapse;font-size:11.5px}
+.factura-totales th{text-align:left;font-weight:600;color:#5c6675;padding:6px 10px;border-bottom:1px solid #eee4d6}
+.factura-totales td{text-align:right;padding:6px 10px;border-bottom:1px solid #eee4d6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.factura-total-final th,.factura-total-final td{background:#7a3f1d;color:#fff8ef;font-size:14px;font-weight:700;border:0;padding:10px}
+.factura-total-final th{border-radius:0 0 0 8px}.factura-total-final td{border-radius:0 0 8px 0}
+.factura-pie{margin-top:auto;padding:9mm 14mm 12mm;text-align:center;color:#8d7b6a}
+.factura-pie p{margin:0 0 3px;font-size:13px;font-weight:700;color:#7a3f1d;letter-spacing:.2px}
+.factura-pie span{font-size:10px;letter-spacing:.4px}
+
+/* Cierres de caja */
+.caja-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.caja-tabs button{border:1px solid #e2e7ef;background:#fff;color:#5a6577;border-radius:12px;padding:10px 15px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.caja-tabs button span{font-size:11px;background:#eef1f5;border-radius:99px;padding:1px 7px}
+.caja-tabs button.is-active{background:#202632;border-color:#202632;color:#fff}
+.caja-tabs button.is-active span{background:#ffffff2b}
+.caja-tabs-mini{margin:0}
+.caja-tabs-mini button{padding:6px 11px;font-size:12px;border-radius:10px}
+.cierre-doc{background:#fff;color:#1e2633;border:1px solid #e3e0d8;border-radius:14px;padding:22px 24px;box-shadow:0 8px 26px #1e2a3d12;margin-top:8px}
+.cierre-doc .doc-header h1{color:#7a3f1d}
+.cierre-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.cierre-stat{border:1px solid #e6dccf;border-radius:12px;padding:11px 12px;background:#fbf8f3;display:flex;flex-direction:column;gap:3px}
+.cierre-stat small{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#8b7a69;font-weight:700}
+.cierre-stat strong{font-size:17px;color:#25303f;font-variant-numeric:tabular-nums}
+.cierre-stat span{font-size:10px;color:#8b94a3;line-height:1.35}
+.cierre-stat.stat-info{border-color:#cfe0f7;background:#f3f8ff}
+.cierre-stat.stat-success{border-color:#cbe6d5;background:#f2fbf5}
+.cierre-stat.stat-warning{border-color:#efdcb8;background:#fffaf0}
+.cierre-stat.stat-danger{border-color:#f0d3d3;background:#fff6f6}
+.cierre-doc h3{color:#7a3f1d;font-size:15px;margin:20px 0 9px;letter-spacing:-.2px}
+.cierre-tabla{font-size:11.5px;margin-bottom:10px}
+.cierre-tabla th,.cierre-tabla td{padding:7px 9px}
+.cierre-dos-columnas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cierre-resultado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.cierre-resultado>div{border:1px solid #e6dccf;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:#fbf8f3}
+.cierre-resultado span{font-size:11px;color:#7b8798;font-weight:600}
+.cierre-resultado strong{font-size:18px;font-variant-numeric:tabular-nums}
+.cierre-resultado .menos strong{color:#a05a1f}
+.cierre-resultado .igual{background:#7a3f1d;border-color:#7a3f1d;color:#fff8ef}
+.cierre-resultado .igual span{color:#f1d9bf}.cierre-resultado .igual strong{color:#fff}
+
+/* Retorno de carro */
+.retorno-tabla{font-size:12.5px;margin-bottom:0}
+.retorno-tabla .form-control{min-width:70px}
+.retorno-lista{display:flex;flex-direction:column;gap:14px}
+.retorno-card{border:1px solid #e6e9ef;border-radius:14px;padding:14px;background:#fcfdfe;border-left:4px solid #98a2b3}
+.retorno-card.estado-abierta{border-left-color:#0865d9}
+.retorno-card.estado-retornada{border-left-color:#d98a1f}
+.retorno-card.estado-pagada{border-left-color:#2f9e5b}
+.retorno-card.is-vencida{border-left-color:#c94a4a;background:#fffafa}
+.retorno-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.retorno-card-head h4{margin:0;font-size:16px;letter-spacing:-.2px}
+.retorno-card-head h4 small{font-weight:500;color:var(--muted);font-size:12px}
+.retorno-card-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.retorno-card-head p strong{color:#485365}
+.retorno-chips{display:flex;gap:6px;flex-wrap:wrap}
+.retorno-chip{font-size:11px;font-weight:700;border-radius:8px;padding:5px 9px;background:#eef1f5;color:#556070}
+.retorno-chip.estado-abierta{background:#e9f2ff;color:#1a62b8}
+.retorno-chip.estado-retornada{background:#fff3df;color:#8c5f19}
+.retorno-chip.estado-pagada{background:#e7f5ec;color:#267347}
+.retorno-chip.chip-vencida{background:#ffebeb;color:#b23a3a}
+.retorno-chip.chip-hoy{background:#0865d9;color:#fff}
+.retorno-detalle{max-height:none;margin-bottom:10px;border-radius:10px}
+.retorno-totales{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.retorno-totales>div{background:#f4f6f9;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.retorno-totales small{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#7a8494}
+.retorno-totales strong{font-size:14px;font-variant-numeric:tabular-nums}
+.retorno-totales .destacado{background:#fff5e6;border:1px solid #f0dfc0}
+.retorno-totales .destacado strong{color:#8c5f19}
+.retorno-totales .ok{background:#eef9f2;border:1px solid #cfe8d8}
+.retorno-totales .ok strong{color:#267347;font-size:12px}
+.retorno-acciones{display:flex;gap:9px;flex-wrap:wrap}
+.retorno-pagado{display:inline-flex;align-items:center;gap:6px;color:#267347;font-weight:650;font-size:13px;background:#e7f5ec;border-radius:10px;padding:9px 12px}
+.retorno-modal{max-width:560px;width:100%}
+.retorno-modal-lista{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow:auto;margin-bottom:12px}
+.retorno-modal-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e6e9ef;border-radius:12px;padding:9px 11px;margin:0;background:#fbfcfd}
+.retorno-modal-fila span{display:flex;flex-direction:column;gap:2px}
+.retorno-modal-fila strong{font-size:13.5px;color:#25303f}
+.retorno-modal-fila small{font-size:11px;color:#7a8494}
+.retorno-modal-fila input{width:88px;height:42px;border-radius:10px;border:1px solid #dfe4eb;padding:0 10px;font-size:16px;text-align:center}
+.retorno-modal-resumen{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f7f8fa;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#556070;margin-bottom:10px}
+.retorno-modal-resumen strong{color:#25303f}
+
+/* =========================================================
+   Impresión A4 (21 x 29.7 cm)
+   ========================================================= */
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  .hidden-print{display:none!important}
+  .solo-impresion{display:block!important}
+  .page-header{display:none!important}
+  .page-content{padding:0!important}
+  .doc-a4,.factura-a4{width:auto!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+  .factura-a4{display:flex!important}
+  .factura-cabecera{padding:0 0 5mm!important;background:#fffaf3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .factura-datos{padding:6mm 0 0!important}
+  .factura-tabla{width:100%!important;margin:5mm 0 0!important}
+  .factura-resumen{padding:6mm 0 0!important;grid-template-columns:1fr 85mm!important}
+  .factura-pie{padding:8mm 0 0!important}
+  .factura-tabla th,.factura-total-final th,.factura-total-final td,.doc-tabla thead th,.cierre-resultado .igual{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .factura-tabla tr,.doc-tabla tr,.cierre-tabla tr{break-inside:avoid;page-break-inside:avoid}
+  .factura-tabla thead{display:table-header-group}
+  .doc-a4{min-height:0}
+  .doc-a4 .doc-tabla{font-size:10px}
+  .cierre-doc{background:#fff!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+  .cierre-stats{grid-template-columns:repeat(5,1fr)!important}
+  .cierre-stat,.cierre-resultado>div{border-color:#ccc!important;background:#fafafa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cierre-dos-columnas{grid-template-columns:1fr 1fr!important;gap:10px!important}
+  .cierre-tabla{font-size:9.5px!important}
+  .cierre-tabla th,.cierre-tabla td{padding:4px 5px!important}
+  .cierre-doc h3{margin:12px 0 6px!important;font-size:12px!important;color:#6e3918!important}
+  .doc-header{padding-bottom:8px!important;margin-bottom:10px!important}
+  .doc-header h1{font-size:18px!important}
+  .cierre-resultado{margin-top:10px!important}
+  .doc-footer{margin-top:10px!important}
+}
+
+/* Modo oscuro para pantallas (los documentos A4 siempre quedan en blanco) */
+@media screen{
+  [data-theme=dark] .caja-tabs button{background:#1e2532;border-color:#2c3647;color:#cbd5e3}
+  [data-theme=dark] .caja-tabs button span{background:#2c3647}
+  [data-theme=dark] .caja-tabs button.is-active{background:#e7edf7;border-color:#e7edf7;color:#142033}
+  [data-theme=dark] .caja-tabs button.is-active span{background:#1420332b}
+  [data-theme=dark] .retorno-card{background:#1e2530;border-color:#2c3647}
+  [data-theme=dark] .retorno-card.is-vencida{background:#2c2228}
+  [data-theme=dark] .retorno-card-head h4,[data-theme=dark] .retorno-modal-fila strong,[data-theme=dark] .retorno-totales strong,[data-theme=dark] .retorno-modal-resumen strong{color:#e7ebf2}
+  [data-theme=dark] .retorno-card-head p strong{color:#c9d3e2}
+  [data-theme=dark] .retorno-totales>div,[data-theme=dark] .retorno-modal-fila,[data-theme=dark] .retorno-modal-resumen{background:#252f3e;border-color:#344052}
+  [data-theme=dark] .retorno-totales .destacado{background:#45351f;border-color:#5e4829}
+  [data-theme=dark] .retorno-chip{background:#2c3647;color:#cbd5e3}
+  [data-theme=dark] .retorno-chip.estado-pagada,[data-theme=dark] .retorno-chip.estado-abierta,[data-theme=dark] .retorno-chip.estado-retornada{filter:brightness(1.12)}
+  [data-theme=dark] .retorno-modal-fila input{background:#1a212c;border-color:#3a4659;color:#eef2f8}
+  [data-theme=dark] .opcion-check{color:#cbd5e3}
+  [data-theme=dark] .enlace-cliente{color:#8fc0ff}
+  [data-theme=dark] .enlace-cliente:hover{color:#b9d8ff}
+  [data-theme=dark] .doc-a4,[data-theme=dark] .factura-a4,[data-theme=dark] .cierre-doc{background:#fff;color:#1e2633;border-color:#d8d2c7}
+  [data-theme=dark] .doc-a4 *,[data-theme=dark] .factura-a4 *,[data-theme=dark] .cierre-doc *{color:inherit}
+}
+@media(max-width:991px){
+  .factura-datos{grid-template-columns:1fr;padding:6mm 8mm 3mm}
+  .factura-bloque-der{border-left:0;border-top:1px solid #eadfce;padding-left:0;padding-top:10px}
+  .factura-cabecera{padding:8mm 8mm 6mm;flex-wrap:wrap}
+  .factura-tabla{width:calc(100% - 16mm);margin-top:4mm}
+  .factura-resumen{grid-template-columns:1fr;padding:5mm 8mm 0}
+  .factura-pie{padding:6mm 8mm 8mm}
+  .cierre-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cierre-dos-columnas{grid-template-columns:1fr}
+  .cierre-resultado{grid-template-columns:1fr}
+}
+@media(max-width:767px){
+  .doc-a4,.factura-a4{min-height:0;padding:8mm 6mm}
+  .factura-a4{padding:0}
+  .factura-cabecera{padding:18px 16px 14px}
+  .factura-marca h1{font-size:20px}
+  .factura-logo{width:44px;height:44px;font-size:22px}
+  .factura-datos{padding:14px 16px 6px;gap:10px}
+  .factura-tabla{width:calc(100% - 32px);font-size:10.5px}
+  .factura-tabla th,.factura-tabla td{padding:6px 6px}
+  .factura-resumen{padding:12px 16px 0;gap:10px}
+  .factura-pie{padding:16px 16px 20px}
+  .doc-header{flex-direction:column;gap:8px}
+  .doc-header-right{text-align:left}
+  .cierre-doc{padding:14px}
+  .cierre-stats{grid-template-columns:1fr 1fr}
+  .retorno-card{padding:12px}
+  .retorno-totales{grid-template-columns:1fr 1fr}
+}

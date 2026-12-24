@@ -2,7 +2,8 @@
 const { cfg, explicar, faltanVariables, crearCliente } = require('./lib');
 
 const TABLAS = ['usuarios', 'clientes', 'productos', 'metodos_pago', 'pedidos', 'detalle_pedido', 'pagos', 'cierre_caja',
-  'datos_facturacion_cliente', 'historial_precios', 'facturas', 'detalle_factura'];
+  'datos_facturacion_cliente', 'historial_precios', 'facturas', 'detalle_factura', 'produccion',
+  'trabajadores', 'pagos_trabajadores', 'carros', 'cargas_carro', 'carga_detalle'];
 
 (async () => {
   faltanVariables();

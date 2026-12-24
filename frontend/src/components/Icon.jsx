@@ -8,6 +8,8 @@ const paths = {
   facturas: <><path d="M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 4h6"/></>,
   'reportes-facturas': <><path d="M4 3v18h17M9 16v-5m5 5V7m5 9V4"/></>,
   precios: <><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r=".8"/></>,
+  retorno: <><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 4 6 7l3 3"/></>,
+  trabajadores: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2"/><path d="M16 11h5m-2.5-2.5v5"/></>,
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,
   moon: <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/>,
   arrow: <g transform="rotate(-35 12 12)"><rect x="2" y="8" width="20" height="8" rx="4" fill="#e3ad62" stroke="#9c622c" strokeWidth="1.2"/><path d="m7 9 2 3m3-3 2 3m3-3 2 3" stroke="#fff0c6" strokeWidth="1.8"/></g>, plus: <path d="M12 5v14M5 12h14"/>,

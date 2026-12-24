@@ -5,10 +5,10 @@ import Icon from '../components/Icon.jsx';
 const MODULES = [
   { id: 'pedidos', title: 'Pedidos', desc: 'Cada pedido, en su lugar.', color: 'blue' },
   { id: 'pagos', title: 'Pagos', desc: 'Pagos y adelantos al día.', color: 'green' },
-  { id: 'clientes', title: 'Clientes', desc: 'Más cerca de tus clientes.', color: 'purple' },
-  { id: 'productos', title: 'Productos', desc: 'Todo lo que sale de tu horno.', color: 'orange' },
-  { id: 'facturas', title: 'Facturas', desc: 'Tu facturación, organizada.', color: 'blue' },
-  { id: 'precios', title: 'Precios', desc: 'Consulta precios e historial.', color: 'pink' },
+  { id: 'clientes', title: 'Clientes', desc: 'Historial de ventas de cada cliente.', color: 'purple' },
+  { id: 'productos', title: 'Productos', desc: 'Precios, stock y unidades por caja.', color: 'orange' },
+  { id: 'facturas', title: 'Facturación', desc: 'Facturas del día listas para imprimir.', color: 'blue' },
+  { id: 'retorno', title: 'Retorno de carro', desc: 'Carros, cajas, retorno y pagos.', color: 'pink' },
 ];
 export default function Inicio({ go }) {
   const [reports, setReports] = useState(null);
@@ -37,9 +37,9 @@ export default function Inicio({ go }) {
         <section className="billing-card" aria-label="Resumen de facturas"><div className="card-heading"><span className="icon-tile blue"><Icon name="facturas" /></span><h2>Facturas a la vista</h2></div>
           <p className="muted">Un pequeño vistazo a tus cobros.</p>
           <div aria-live="polite">
-            {error ? <div className="report-error"><p>No pudimos cargar el resumen.</p><button className="text-button" onClick={() => setAttempt((n) => n + 1)}>Volver a intentar</button></div> : <div className="report-counts"><button onClick={() => go('reportes-facturas', { reporte: 'vencidas' })}><strong>{reports?.vencidas ?? '—'}</strong><span><i className="status-dot orange"/>Vencidas</span></button><button onClick={() => go('reportes-facturas', { reporte: 'proximas' })}><strong>{reports?.proximas ?? '—'}</strong><span><i className="status-dot blue"/>Próximas</span></button>{!reports && <span className="sr-only">Cargando resumen</span>}</div>}
+            {error ? <div className="report-error"><p>No pudimos cargar el resumen.</p><button className="text-button" onClick={() => setAttempt((n) => n + 1)}>Volver a intentar</button></div> : <div className="report-counts"><button onClick={() => go('facturas')}><strong>{reports?.vencidas ?? '—'}</strong><span><i className="status-dot orange"/>Vencidas</span></button><button onClick={() => go('facturas')}><strong>{reports?.proximas ?? '—'}</strong><span><i className="status-dot blue"/>Próximas</span></button>{!reports && <span className="sr-only">Cargando resumen</span>}</div>}
           </div>
-          <button className="report-link" onClick={() => go('reportes-facturas')}>Ver todos los reportes <Icon name="arrow" /></button>
+          <button className="report-link" onClick={() => go('facturas')}>Ver facturación <Icon name="arrow" /></button>
         </section>
       </div>
       <section className="modules-section" aria-labelledby="modules-title"><div className="section-heading"><div><h2 id="modules-title">Tu panadería, a un toque</h2><p className="muted">Menos vueltas. Más tiempo para lo que importa.</p></div><span className="section-label">ACCESOS RÁPIDOS</span></div>

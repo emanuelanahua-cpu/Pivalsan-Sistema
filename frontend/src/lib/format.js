@@ -1,3 +1,29 @@
+// Fecha de hoy en formato YYYY-MM-DD (hora local, no UTC)
+export const hoyISO = () => new Date().toLocaleDateString('en-CA');
+
+// Lunes y domingo de la semana que contiene la fecha (YYYY-MM-DD)
+export function rangoSemana(fecha) {
+  const f = fecha || hoyISO();
+  const [y, m, d] = f.split('-').map(Number);
+  const dia = new Date(y, m - 1, d).getDay();
+  const offset = (dia + 6) % 7;
+  const lunes = new Date(y, m - 1, d - offset);
+  const domingo = new Date(y, m - 1, d - offset + 6);
+  const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  return { desde: iso(lunes), hasta: iso(domingo) };
+}
+
+// Primer y último día del mes de una fecha (YYYY-MM-DD)
+export function rangoMes(fecha) {
+  const f = fecha || hoyISO();
+  const [y, m] = f.split('-').map(Number);
+  const ultimo = new Date(y, m, 0).getDate();
+  return {
+    desde: `${y}-${String(m).padStart(2, '0')}-01`,
+    hasta: `${y}-${String(m).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`,
+  };
+}
+
 // Formato de moneda en soles
 export const money = (n) =>
   'S/ ' + Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

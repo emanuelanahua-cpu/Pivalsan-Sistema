@@ -114,7 +114,8 @@ exports.listar = async (req, res, next) => {
 exports.obtener = async (req, res, next) => {
   try {
     const [[f]] = await pool.query(
-      `SELECT f.*, to_char(f.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento, c.nombre AS cliente, c.telefono,
+      `SELECT f.*, to_char(f.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento,
+              to_char(f.created_at, 'YYYY-MM-DD') AS fecha_emision, c.nombre AS cliente, c.telefono,
               d.contacto, d.cargo, d.direccion, d.ciudad, d.pais, d.email, d.sitio_web, d.comentarios AS comentarios_cliente
        FROM facturas f JOIN clientes c ON c.id = f.cliente_id
        LEFT JOIN datos_facturacion_cliente d ON d.cliente_id = c.id
@@ -149,6 +150,82 @@ exports.eliminar = async (req, res, next) => {
     const [r] = await pool.query('DELETE FROM facturas WHERE id = ?', [req.params.id]);
     if (!r.affectedRows) return res.status(404).json({ error: 'Factura no encontrada' });
     res.json({ ok: true });
+  } catch (e) { next(e); }
+};
+
+// Clientes con ventas (pedidos no cancelados) en una fecha: se usa en la
+// página Facturas para que al pulsar el nombre del cliente se genere su factura.
+// GET /api/facturas/ventas-dia?fecha=YYYY-MM-DD
+exports.ventasDia = async (req, res, next) => {
+  try {
+    const fecha = req.query.fecha || hoy();
+    const [rows] = await pool.query(
+      `SELECT c.id AS cliente_id, c.nombre AS cliente, c.telefono,
+              COUNT(DISTINCT p.id)::int AS pedidos,
+              COALESCE(SUM(p.total), 0) AS total,
+              COALESCE(SUM((SELECT COALESCE(SUM(d.cantidad), 0) FROM detalle_pedido d WHERE d.pedido_id = p.id)), 0)::int AS unidades
+       FROM pedidos p
+       JOIN clientes c ON c.id = p.cliente_id
+       WHERE p.estado != 'cancelado'
+         AND COALESCE(p.fecha_entrega::date, p.fecha_pedido::date) = ?::date
+       GROUP BY c.id, c.nombre, c.telefono
+       ORDER BY c.nombre`,
+      [fecha]
+    );
+    res.json({ fecha, clientes: rows });
+  } catch (e) { next(e); }
+};
+
+// Borrador de factura para un cliente en una fecha: datos de facturación del
+// cliente + productos pedidos ese día (agrupados por producto).
+// GET /api/facturas/cliente/:id/dia?fecha=YYYY-MM-DD
+exports.borradorCliente = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'id de cliente inválido' });
+    }
+    const fecha = req.query.fecha || hoy();
+    const [[cli]] = await pool.query('SELECT * FROM clientes WHERE id = ?', [id]);
+    if (!cli) return res.status(404).json({ error: 'Cliente no encontrado' });
+
+    const [[datos]] = await pool.query(
+      'SELECT * FROM datos_facturacion_cliente WHERE cliente_id = ?', [id]
+    );
+
+    const [items] = await pool.query(
+      `SELECT d.producto_id, pr.nombre AS producto,
+              SUM(d.cantidad)::int AS cantidad,
+              ROUND(SUM(d.subtotal) / NULLIF(SUM(d.cantidad), 0), 2) AS precio_unitario,
+              ROUND(SUM(d.subtotal), 2) AS precio
+       FROM pedidos p
+       JOIN detalle_pedido d ON d.pedido_id = p.id
+       JOIN productos pr ON pr.id = d.producto_id
+       WHERE p.cliente_id = ? AND p.estado != 'cancelado'
+         AND COALESCE(p.fecha_entrega::date, p.fecha_pedido::date) = ?::date
+       GROUP BY d.producto_id, pr.nombre
+       ORDER BY pr.nombre`,
+      [id, fecha]
+    );
+
+    const [pedidos] = await pool.query(
+      `SELECT p.id AS pedido_id, p.estado, p.total,
+              to_char(COALESCE(p.fecha_entrega, p.fecha_pedido), 'HH24:MI') AS hora,
+              COALESCE(p.observaciones, '') AS observaciones
+       FROM pedidos p
+       WHERE p.cliente_id = ? AND p.estado != 'cancelado'
+         AND COALESCE(p.fecha_entrega::date, p.fecha_pedido::date) = ?::date
+       ORDER BY p.id`,
+      [id, fecha]
+    );
+
+    res.json({
+      cliente: cli,
+      datos_facturacion: datos || null,
+      fecha,
+      items,
+      pedidos,
+    });
   } catch (e) { next(e); }
 };
 

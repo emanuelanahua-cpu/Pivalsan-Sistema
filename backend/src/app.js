@@ -15,6 +15,9 @@ const preciosRoutes = require('./routes/precios');
 const datosClienteRoutes = require('./routes/datosCliente');
 const accesoRoutes = require('./routes/acceso');
 const produccionRoutes = require('./routes/produccion');
+const trabajadoresRoutes = require('./routes/trabajadores');
+const carrosRoutes = require('./routes/carros');
+const cargasRoutes = require('./routes/cargas');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +37,9 @@ app.use('/api/precios', preciosRoutes);
 app.use('/api/datos-cliente', datosClienteRoutes);
 app.use('/api/acceso', accesoRoutes);
 app.use('/api/produccion', produccionRoutes);
+app.use('/api/trabajadores', trabajadoresRoutes);
+app.use('/api/carros', carrosRoutes);
+app.use('/api/cargas', cargasRoutes);
 
 // Direcciones para abrir el sistema desde el celular.
 // - En local devuelve las IP de la red (Wi-Fi/Ethernet) para la misma red.
@@ -87,7 +93,7 @@ app.get('/api/health', async (req, res) => {
   try {
     const pool = require('./config/db');
     await pool.query('SELECT 1');
-    res.json({ ok: true, db: 'conectada', version: '1.1.0' });
+    res.json({ ok: true, db: 'conectada', version: '1.2.0' });
   } catch (e) {
     res.status(503).json({ ok: false, db: 'no disponible', error: e.message });
   }

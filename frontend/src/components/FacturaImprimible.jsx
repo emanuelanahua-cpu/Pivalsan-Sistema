@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { money, fecha, montoEnLetras, ESTADO_LABEL } from '../lib/format.js';
 
-// Vista de impresión de la factura
+// Vista de impresión de la factura en hoja A4 (21 x 29.7 cm)
 export default function FacturaImprimible({ id, onVolver }) {
   const [f, setF] = useState(null);
   const [error, setError] = useState('');
@@ -19,68 +19,105 @@ export default function FacturaImprimible({ id, onVolver }) {
 
   return (
     <>
-      <button type="button" className="btn btn-info hidden-print btn-lg" onClick={onVolver}>
-        <i className="glyphicon glyphicon-chevron-left"></i> Volver
-      </button>
-      <button type="button" className="btn btn-primary hidden-print btn-lg hspacer-lg" onClick={() => window.print()}>
-        <i className="glyphicon glyphicon-print"></i> Imprimir
-      </button>
-
-      <div style={{ margin: '30px 0 40px' }}>
-        <h1 style={{ margin: 0 }}>🍞 Panadería Pivalsan</h1>
+      <div className="hidden-print barra-impresion">
+        <button type="button" className="btn btn-info btn-lg" onClick={onVolver}>
+          <i className="glyphicon glyphicon-chevron-left"></i> Volver
+        </button>
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => window.print()}>
+          <i className="glyphicon glyphicon-print"></i> Imprimir en A4
+        </button>
       </div>
 
-      <div style={{ fontWeight: 'bold', fontSize: 16 }}>
-        <p>Factura N° {f.codigo}</p>
-        <p>Cliente: {f.cliente}</p>
-        {f.contacto && <p>Contacto: {f.contacto}{f.cargo ? ` (${f.cargo})` : ''}</p>}
-        {f.direccion && <p>Dirección: {f.direccion}{f.ciudad ? `, ${f.ciudad}` : ''}{f.pais ? `, ${f.pais}` : ''}</p>}
-        {(f.telefono || f.email) && <p>Teléfono / Email: {[f.telefono, f.email].filter(Boolean).join(' · ')}</p>}
-        <p>Fecha de vencimiento: {fecha(f.fecha_vencimiento)} &nbsp; Estado: {ESTADO_LABEL[f.estado]}</p>
-      </div>
+      <article className="factura-a4">
+        <header className="factura-cabecera">
+          <div className="factura-marca">
+            <div className="factura-logo" aria-hidden="true">🥖</div>
+            <div>
+              <h1>Panadería Pivalsan</h1>
+              <p>Panadería y pastelería artesanal · Tacna, Perú</p>
+            </div>
+          </div>
+          <div className="factura-numero">
+            <span>FACTURA</span>
+            <strong>{f.codigo}</strong>
+            <em className={`factura-estado estado-${f.estado}`}>{ESTADO_LABEL[f.estado]}</em>
+          </div>
+        </header>
 
-      <div className="vspacer-lg"></div>
+        <section className="factura-datos">
+          <div className="factura-bloque">
+            <h2>Datos de factura</h2>
+            <table>
+              <tbody>
+                <tr><th>Cliente</th><td>{f.cliente}</td></tr>
+                {f.contacto && <tr><th>Contacto</th><td>{f.contacto}{f.cargo ? ` (${f.cargo})` : ''}</td></tr>}
+                {f.direccion && <tr><th>Dirección</th><td>{[f.direccion, f.ciudad, f.pais].filter(Boolean).join(', ')}</td></tr>}
+                {(f.telefono || f.email) && <tr><th>Teléfono / Email</th><td>{[f.telefono, f.email].filter(Boolean).join(' · ')}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div className="factura-bloque factura-bloque-der">
+            <h2>Datos de emisión</h2>
+            <table>
+              <tbody>
+                <tr><th>Fecha</th><td>{fecha(f.fecha_vencimiento)}</td></tr>
+                {f.fecha_emision && <tr><th>Emitida</th><td>{fecha(f.fecha_emision)}</td></tr>}
+                <tr><th>Descuento aplicado</th><td>{conDesc ? `Sí (${Number(f.descuento)}%)` : 'No'}</td></tr>
+                {conImp && <tr><th>Impuesto</th><td>{Number(f.impuesto)}%</td></tr>}
+                <tr><th>Moneda</th><td>Soles (S/)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <table className="table table-hover table-bordered">
-        <thead>
-          <tr className="active">
-            <th className="text-center text-primary">Descripción</th>
-            <th className="text-center text-primary">Precio unitario</th>
-            <th className="text-center text-primary">Cantidad</th>
-            <th className="text-center text-primary">Importe</th>
-          </tr>
-        </thead>
-        <tbody>
-          {f.items.map((i) => (
-            <tr key={i.id}>
-              <td className="text-left">{i.producto}</td>
-              <td className="text-right">{money(i.precio_unitario)}</td>
-              <td className="text-right">{Number(i.cantidad)}</td>
-              <td className="text-right">{money(i.precio)}</td>
+        <table className="factura-tabla">
+          <thead>
+            <tr>
+              <th className="num">#</th>
+              <th>Descripción</th>
+              <th className="num">Cantidad</th>
+              <th className="num">Precio unitario</th>
+              <th className="num">Importe</th>
             </tr>
-          ))}
+          </thead>
+          <tbody>
+            {f.items.map((i, idx) => (
+              <tr key={i.id}>
+                <td className="num">{idx + 1}</td>
+                <td>{i.producto}</td>
+                <td className="num">{Number(i.cantidad)}</td>
+                <td className="num">{money(i.precio_unitario)}</td>
+                <td className="num">{money(i.precio)}</td>
+              </tr>
+            ))}
+            {!f.items.length && <tr><td colSpan="5" className="factura-vacio">Sin productos</td></tr>}
+            {f.items.length < 9 && Array.from({ length: 9 - f.items.length }).map((_, i) => (
+              <tr key={`v-${i}`} className="factura-fila-vacia"><td colSpan="5">&nbsp;</td></tr>
+            ))}
+          </tbody>
+        </table>
 
-          {(conDesc && conImp) && (
-            <>
-              <tr className="active"><td colSpan="4"></td></tr>
-              <tr><th colSpan="3" className="text-right">Subtotal</th><th className="text-right active">{money(f.subtotal)}</th></tr>
-            </>
-          )}
-          {conDesc && (
-            <tr><th colSpan="3" className="text-right">Descuento ({Number(f.descuento)}%)</th><th className="text-right active">({money(f.monto_descuento)})</th></tr>
-          )}
-          {conImp && (
-            <tr><th colSpan="3" className="text-right">Impuesto ({Number(f.impuesto)}%)</th><th className="text-right active">{money(f.monto_impuesto)}</th></tr>
-          )}
+        <section className="factura-resumen">
+          <div className="factura-letras">
+            <span>Importe en letras</span>
+            <strong>{montoEnLetras(f.total)}</strong>
+            {f.comentarios && <p><strong>Comentarios:</strong> {f.comentarios}</p>}
+          </div>
+          <table className="factura-totales">
+            <tbody>
+              <tr><th>Subtotal</th><td>{money(f.subtotal)}</td></tr>
+              <tr><th>Descuento aplicado</th><td>{conDesc ? `-${money(f.monto_descuento)} (${Number(f.descuento)}%)` : 'No'}</td></tr>
+              {conImp && <tr><th>Impuesto ({Number(f.impuesto)}%)</th><td>{money(f.monto_impuesto)}</td></tr>}
+              <tr className="factura-total-final"><th>TOTAL</th><td>{money(f.total)}</td></tr>
+            </tbody>
+          </table>
+        </section>
 
-          <tr className="active"><td colSpan="4"></td></tr>
-          <tr className="active"><th colSpan="3" className="text-right">Total</th><th className="text-right">{money(f.total)}</th></tr>
-          <tr className="active"><th colSpan="4" className="text-right">{montoEnLetras(f.total)}</th></tr>
-        </tbody>
-      </table>
-
-      {f.comentarios && <p><strong>Comentarios:</strong> {f.comentarios}</p>}
-      <h4 className="text-center"><i>¡Gracias por su preferencia!</i></h4>
+        <footer className="factura-pie">
+          <p>¡Gracias por su preferencia!</p>
+          <span>Panadería Pivalsan · Hecho con dedicación</span>
+        </footer>
+      </article>
     </>
   );
 }

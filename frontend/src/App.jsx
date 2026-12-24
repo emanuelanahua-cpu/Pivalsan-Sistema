@@ -9,22 +9,22 @@ import Pagos from './pages/Pagos.jsx';
 import Clientes from './pages/Clientes.jsx';
 import Productos from './pages/Productos.jsx';
 import Facturas from './pages/Facturas.jsx';
-import ReportesFacturas from './pages/ReportesFacturas.jsx';
-import Precios from './pages/Precios.jsx';
+import RetornoCarro from './pages/RetornoCarro.jsx';
+import Trabajadores from './pages/Trabajadores.jsx';
 import Icon from './components/Icon.jsx';
 import CroissantLoader from './components/CroissantLoader.jsx';
 
 const TABS = [
   { id: 'inicio', label: 'Inicio', Component: Inicio },
-  { id: 'caja', label: 'Caja del día', Component: Caja },
+  { id: 'caja', label: 'Caja y cierres', Component: Caja },
   { id: 'pedidos', label: 'Pedidos', Component: Pedidos },
   { id: 'reparto', label: 'Reparto', Component: Reparto },
+  { id: 'retorno', label: 'Retorno de carro', Component: RetornoCarro },
   { id: 'pagos', label: 'Pagos', Component: Pagos },
   { id: 'clientes', label: 'Clientes', Component: Clientes },
   { id: 'productos', label: 'Productos', Component: Productos },
-  { id: 'facturas', label: 'Facturas', Component: Facturas },
-  { id: 'reportes-facturas', label: 'Reportes', Component: ReportesFacturas },
-  { id: 'precios', label: 'Precios', Component: Precios },
+  { id: 'facturas', label: 'Facturación', Component: Facturas },
+  { id: 'trabajadores', label: 'Trabajadores', Component: Trabajadores },
 ];
 
 export default function App() {

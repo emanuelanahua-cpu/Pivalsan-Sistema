@@ -69,6 +69,9 @@ const nombreValido = (n) => /^[A-Za-z0-9_]+$/.test(n);
       await con.query(leerSql('produccion.sql'));
       console.log('✓ Tablas de producción listas (produccion.sql)');
 
+      await con.query(leerSql('operacion.sql'));
+      console.log('✓ Tablas de operación listas (operacion.sql)');
+
       await con.query(leerSql('semilla.sql'));
       console.log('✓ Datos base (clientes y productos de la hoja diaria) cargados');
 

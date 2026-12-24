@@ -1,27 +1,34 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { money, calcular, ESTADO_LABEL } from '../lib/format.js';
+import { money, calcular, ESTADO_LABEL, hoyISO } from '../lib/format.js';
 import Stat from './Stat.jsx';
 
-const hoy = () => new Date().toLocaleDateString('en-CA');
 const LINEA_VACIA = { producto_id: '', cantidad: 1, precio_unitario: '' };
 const DATOS_VACIOS = { contacto: '', cargo: '', direccion: '', ciudad: '', pais: '', email: '', sitio_web: '', comentarios: '' };
 
 // Crear / editar factura. id = null -> nueva.
-export default function FacturaForm({ id, onGuardado, onCancelar }) {
+// Si viene clienteId/fecha, precarga los productos pedidos por el cliente ese día.
+export default function FacturaForm({ id, clienteId: clienteInicial, fecha: fechaInicial, onGuardado, onCancelar }) {
   const [clientes, setClientes] = useState([]);
   const [productos, setProductos] = useState([]);
-  const [clienteId, setClienteId] = useState('');
+  const [clienteId, setClienteId] = useState(clienteInicial ? String(clienteInicial) : '');
+  const [fechaFactura, setFechaFactura] = useState(fechaInicial || hoyISO());
   const [codigo, setCodigo] = useState('');
   const [estado, setEstado] = useState('pendiente');
-  const [vence, setVence] = useState(hoy());
-  const [descuento, setDescuento] = useState(0);
+  const [aplicarDescuento, setAplicarDescuento] = useState(false);
+  const [descuento, setDescuento] = useState('0');
   const [impuesto, setImpuesto] = useState(0);
   const [comentarios, setComentarios] = useState('');
   const [items, setItems] = useState([{ ...LINEA_VACIA }]);
   const [datos, setDatos] = useState(DATOS_VACIOS);
   const [msgDatos, setMsgDatos] = useState('');
   const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(false);
+
+  const productosConActuales = (lista, adicionales = []) => {
+    const faltan = adicionales.filter((i) => !lista.some((x) => x.id === i.producto_id));
+    return [...lista, ...faltan.map((i) => ({ id: i.producto_id, nombre: i.producto }))];
+  };
 
   useEffect(() => {
     (async () => {
@@ -31,29 +38,85 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
       if (id) {
         const f = await api.get(`/facturas/${id}`);
         setClienteId(String(f.cliente_id));
+        setFechaFactura(f.fecha_vencimiento);
         setCodigo(f.codigo || '');
         setEstado(f.estado);
-        setVence(f.fecha_vencimiento);
-        setDescuento(Number(f.descuento));
-        setImpuesto(Number(f.impuesto));
+        const desc = Number(f.descuento) || 0;
+        setAplicarDescuento(desc !== 0);
+        setDescuento(String(desc));
+        setImpuesto(Number(f.impuesto) || 0);
         setComentarios(f.comentarios || '');
         setItems(f.items.map((i) => ({ producto_id: String(i.producto_id), cantidad: Number(i.cantidad), precio_unitario: Number(i.precio_unitario) })));
-        // por si algún producto de la factura fue desactivado
-        const faltan = f.items.filter((i) => !p.some((x) => x.id === i.producto_id));
-        prods = [...p, ...faltan.map((i) => ({ id: i.producto_id, nombre: i.producto }))];
+        setDatos({
+          ...DATOS_VACIOS,
+          contacto: f.contacto || '', cargo: f.cargo || '', direccion: f.direccion || '',
+          ciudad: f.ciudad || '', pais: f.pais || '', email: f.email || '',
+          sitio_web: f.sitio_web || '', comentarios: f.comentarios_cliente || '',
+        });
+        prods = productosConActuales(p, f.items);
+      } else if (clienteInicial) {
+        setCargando(true);
+        const d = await api.get(`/facturas/cliente/${clienteInicial}/dia?fecha=${fechaInicial || hoyISO()}`);
+        if (d.items?.length) {
+          setItems(d.items.map((i) => ({ producto_id: String(i.producto_id), cantidad: Number(i.cantidad), precio_unitario: Number(i.precio_unitario) })));
+          prods = productosConActuales(p, d.items);
+        }
+        if (d.datos_facturacion) {
+          setDatos({ ...DATOS_VACIOS, ...Object.fromEntries(Object.entries(d.datos_facturacion).filter(([k, v]) => k in DATOS_VACIOS && v != null)) });
+        }
+        setCargando(false);
       }
       setProductos(prods);
-    })().catch((e) => setError(e.message));
+    })().catch((e) => { setError(e.message); setCargando(false); });
   }, [id]);
 
-  // Al elegir cliente, trae sus datos de facturación
-  useEffect(() => {
-    if (!clienteId) { setDatos(DATOS_VACIOS); return; }
-    api.get(`/datos-cliente/${clienteId}`)
-      .then((d) => setDatos({ ...DATOS_VACIOS, ...Object.fromEntries(Object.entries(d).filter(([, v]) => v != null)) }))
-      .catch(() => setDatos(DATOS_VACIOS));
+  // Carga los datos de facturación del cliente elegido
+  const cargarDatosCliente = async (cid) => {
+    if (!cid) { setDatos(DATOS_VACIOS); return; }
+    try {
+      const d = await api.get(`/datos-cliente/${cid}`);
+      setDatos({ ...DATOS_VACIOS, ...Object.fromEntries(Object.entries(d).filter(([k, v]) => k in DATOS_VACIOS && v != null)) });
+    } catch { setDatos(DATOS_VACIOS); }
+  };
+
+  const cargarBorrador = async (cid, f) => {
+    if (!cid) return;
+    setCargando(true);
+    setError('');
+    try {
+      const d = await api.get(`/facturas/cliente/${cid}/dia?fecha=${f}`);
+      if (d.items?.length) {
+        setItems(d.items.map((i) => ({ producto_id: String(i.producto_id), cantidad: Number(i.cantidad), precio_unitario: Number(i.precio_unitario) })));
+        setProductos((prev) => productosConActuales(prev, d.items));
+      } else {
+        setItems([{ ...LINEA_VACIA }]);
+      }
+      if (d.datos_facturacion) {
+        setDatos({ ...DATOS_VACIOS, ...Object.fromEntries(Object.entries(d.datos_facturacion).filter(([k, v]) => k in DATOS_VACIOS && v != null)) });
+      } else {
+        await cargarDatosCliente(cid);
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const cambiarCliente = async (valor) => {
+    setClienteId(valor);
     setMsgDatos('');
-  }, [clienteId]);
+    if (id) {
+      await cargarDatosCliente(valor);
+    } else {
+      await cargarBorrador(valor, fechaFactura);
+    }
+  };
+
+  const cambiarFecha = async (valor) => {
+    setFechaFactura(valor);
+    if (!id && clienteId) await cargarBorrador(clienteId, valor);
+  };
 
   const cambiarLinea = (idx, campo, valor) =>
     setItems((prev) => prev.map((l, i) => (i === idx ? { ...l, [campo]: valor } : l)));
@@ -62,13 +125,18 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
   const elegirProducto = async (idx, productoId) => {
     cambiarLinea(idx, 'producto_id', productoId);
     if (!productoId) return;
+    const prod = productos.find((p) => String(p.id) === String(productoId));
+    if (prod && Number(prod.precio) > 0) {
+      cambiarLinea(idx, 'precio_unitario', Number(prod.precio));
+    }
     try {
-      const { precio } = await api.get(`/facturas/precio?producto_id=${productoId}&fecha=${vence}`);
+      const { precio } = await api.get(`/facturas/precio?producto_id=${productoId}&fecha=${fechaFactura}`);
       cambiarLinea(idx, 'precio_unitario', precio);
-    } catch (e) { setError(e.message); }
+    } catch (e) { if (!prod) setError(e.message); }
   };
 
   const guardarDatos = async () => {
+    if (!clienteId) return;
     setMsgDatos('');
     try {
       await api.put(`/datos-cliente/${clienteId}`, datos);
@@ -79,14 +147,17 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
   const guardar = async (e) => {
     e.preventDefault();
     setError('');
+    if (!clienteId) return setError('Selecciona un cliente.');
     const lineas = items.filter((l) => l.producto_id);
     if (!lineas.length) return setError('Agrega al menos un producto');
+    const desc = aplicarDescuento ? (Number(descuento) || 0) : 0;
+    if (aplicarDescuento && (desc < 0 || desc > 100)) return setError('El descuento debe estar entre 0 y 100%.');
     const body = {
       codigo: codigo || undefined,
       cliente_id: Number(clienteId),
       estado,
-      fecha_vencimiento: vence,
-      descuento: Number(descuento) || 0,
+      fecha_vencimiento: fechaFactura || hoyISO(),
+      descuento: desc,
       impuesto: Number(impuesto) || 0,
       comentarios,
       items: lineas.map((l) => ({
@@ -101,12 +172,14 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
     } catch (err) { setError(err.message); }
   };
 
-  const t = calcular(items.filter((l) => l.producto_id), descuento, impuesto);
+  const descuentoEfectivo = aplicarDescuento ? Number(descuento) || 0 : 0;
+  const t = calcular(items.filter((l) => l.producto_id), descuentoEfectivo, impuesto);
   const setD = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
 
   return (
     <>
       <div className="page-header"><h1>{id ? `Editar factura ${codigo}` : 'Nueva factura'}</h1></div>
+      {cargando && <p>Cargando productos del día…</p>}
 
       <form className="form-horizontal" onSubmit={guardar}>
         <div className="panel panel-default">
@@ -115,7 +188,7 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
             <div className="form-group">
               <label className="col-sm-3 control-label">Cliente</label>
               <div className="col-sm-6">
-                <select className="form-control" value={clienteId} onChange={(e) => setClienteId(e.target.value)} required>
+                <select className="form-control" value={clienteId} onChange={(e) => cambiarCliente(e.target.value)} required>
                   <option value="">-- Cliente --</option>
                   {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                 </select>
@@ -128,9 +201,9 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
               </div>
             </div>
             <div className="form-group">
-              <label className="col-sm-3 control-label">Fecha de vencimiento</label>
+              <label className="col-sm-3 control-label">Fecha de la factura</label>
               <div className="col-sm-3">
-                <input type="date" className="form-control" value={vence} onChange={(e) => setVence(e.target.value)} required />
+                <input type="date" className="form-control" value={fechaFactura} onChange={(e) => cambiarFecha(e.target.value)} required />
               </div>
             </div>
             <div className="form-group">
@@ -197,15 +270,26 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
         </div>
 
         <div className="panel panel-default">
+          <div className="panel-heading"><h3 className="panel-title">Descuento y datos de impresión</h3></div>
           <div className="panel-body">
             <div className="form-group">
-              <label className="col-sm-3 control-label">Descuento %</label>
-              <div className="col-sm-2"><input type="number" min="0" max="100" step="0.01" className="form-control" value={descuento} onChange={(e) => setDescuento(e.target.value)} /></div>
+              <label className="col-sm-3 control-label">¿Aplicar descuento?</label>
+              <div className="col-sm-6">
+                <label className="opcion-check"><input type="checkbox" checked={aplicarDescuento} onChange={(e) => setAplicarDescuento(e.target.checked)} /> Sí, aplicar descuento en esta factura</label>
+              </div>
             </div>
-            <div className="form-group">
-              <label className="col-sm-3 control-label">Impuesto %</label>
-              <div className="col-sm-2"><input type="number" min="0" step="0.01" className="form-control" value={impuesto} onChange={(e) => setImpuesto(e.target.value)} /></div>
-            </div>
+            {aplicarDescuento && (
+              <div className="form-group">
+                <label className="col-sm-3 control-label">Descuento %</label>
+                <div className="col-sm-2"><input type="number" min="0" max="100" step="0.01" className="form-control" value={descuento} onChange={(e) => setDescuento(e.target.value)} /></div>
+              </div>
+            )}
+            {Number(impuesto) !== 0 && (
+              <div className="form-group">
+                <label className="col-sm-3 control-label">Impuesto %</label>
+                <div className="col-sm-2"><input type="number" min="0" step="0.01" className="form-control" value={impuesto} onChange={(e) => setImpuesto(e.target.value)} /></div>
+              </div>
+            )}
             <div className="form-group">
               <label className="col-sm-3 control-label">Comentarios</label>
               <div className="col-sm-6"><textarea className="form-control" rows={2} value={comentarios} onChange={(e) => setComentarios(e.target.value)} /></div>
@@ -215,14 +299,14 @@ export default function FacturaForm({ id, onGuardado, onCancelar }) {
 
         <div className="row">
           <Stat col="col-sm-3" label="Subtotal" value={money(t.subtotal)} />
-          <Stat col="col-sm-3" label="Descuento" value={`-${money(t.montoDesc)}`} tipo="warning" />
+          <Stat col="col-sm-3" label={`Descuento ${aplicarDescuento ? `(${descuento || 0}%)` : '(No aplicado)'}`} value={`-${money(t.montoDesc)}`} tipo="warning" />
           <Stat col="col-sm-3" label="Impuesto" value={money(t.montoImp)} />
           <Stat col="col-sm-3" label="Total" value={money(t.total)} tipo="success" />
         </div>
 
         {error && <div className="alert alert-danger">{error}</div>}
         <div className="vspacer-lg">
-          <button type="submit" className="btn btn-success btn-lg"><i className="glyphicon glyphicon-ok"></i> Guardar factura</button>
+          <button type="submit" className="btn btn-success btn-lg" disabled={cargando}><i className="glyphicon glyphicon-ok"></i> Guardar factura</button>
           <span className="hspacer-lg"></span>
           <button type="button" className="btn btn-default btn-lg" onClick={onCancelar}><i className="glyphicon glyphicon-remove"></i> Cancelar</button>
         </div>

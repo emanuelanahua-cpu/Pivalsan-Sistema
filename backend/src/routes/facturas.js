@@ -3,6 +3,8 @@ const ctrl = require('../controllers/facturasController');
 
 // Las rutas fijas van antes que '/:id'
 router.get('/precio', ctrl.precio);
+router.get('/ventas-dia', ctrl.ventasDia);
+router.get('/cliente/:id/dia', ctrl.borradorCliente);
 router.get('/reportes/anios', ctrl.anios);
 router.get('/reportes/por-cliente/:id', ctrl.reportePorCliente);
 router.get('/reportes/por-anio/:anio', ctrl.reportePorAnio);
