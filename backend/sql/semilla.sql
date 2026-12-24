@@ -44,7 +44,6 @@ FROM (VALUES
   ('Chocochispa'),
   ('Mermelada'),
   ('Capibara'),
-  ('Rojo'),
   ('Frutado'),
   ('Pio'),
   ('Helada'),
